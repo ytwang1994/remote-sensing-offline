@@ -1,0 +1,871 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GeoPilot 遥感智能服务平台</title>
+  <style>
+    :root {
+      --bg: #07110f;
+      --panel: #0d1b18;
+      --panel-2: #11231f;
+      --panel-3: #172d28;
+      --line: rgba(189, 230, 216, .13);
+      --text: #edf8f4;
+      --muted: #8da7a0;
+      --green: #54e39b;
+      --green-2: #20b975;
+      --cyan: #51d5d1;
+      --amber: #f0c36a;
+      --red: #ff7f78;
+      --blue: #6ca6ff;
+      --shadow: 0 20px 50px rgba(0,0,0,.3);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+
+    body {
+      background:
+        radial-gradient(circle at 80% -10%, rgba(32,185,117,.18), transparent 34%),
+        radial-gradient(circle at 18% 90%, rgba(81,213,209,.08), transparent 28%),
+        var(--bg);
+      overflow: hidden;
+    }
+
+    .app { display: grid; grid-template-columns: 244px 1fr; height: 100vh; }
+
+    .sidebar {
+      background: rgba(7,17,15,.94);
+      border-right: 1px solid var(--line);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px 19px; }
+    .brand-mark {
+      width: 35px; height: 35px; border-radius: 11px;
+      display: grid; place-items: center;
+      background: linear-gradient(145deg, #70f4ad, #159b63);
+      box-shadow: 0 8px 24px rgba(50,221,137,.24);
+      position: relative; overflow: hidden;
+    }
+    .brand-mark::before { content: ""; width: 17px; height: 17px; border: 2px solid #052018; border-radius: 50%; }
+    .brand-mark::after { content: ""; width: 23px; height: 2px; background: #052018; position: absolute; transform: rotate(-35deg); }
+    .brand h1 { font-size: 16px; margin: 0; letter-spacing: .2px; font-weight: 650; }
+    .brand small { color: var(--muted); display: block; font-size: 10px; margin-top: 2px; }
+
+    .nav-scroll { overflow-y: auto; padding-right: 2px; scrollbar-width: none; }
+    .nav-scroll::-webkit-scrollbar { display:none; }
+    .nav-section { margin: 13px 8px 7px; color: #58736b; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav-item {
+      width: 100%; border: 0; background: transparent; border-radius: 9px;
+      display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+      color: #91aaa3; cursor: pointer; text-align: left; margin: 2px 0;
+      transition: .18s ease;
+    }
+    .nav-item:hover { background: rgba(255,255,255,.035); color: #d7eee7; }
+    .nav-item.active { background: linear-gradient(90deg, rgba(84,227,155,.14), rgba(84,227,155,.04)); color: var(--green); }
+    .nav-icon { width: 18px; text-align: center; font-size: 14px; opacity: .92; }
+    .nav-label { font-size: 12px; flex: 1; }
+    .nav-badge { font-size: 9px; color: #06140f; background: var(--green); padding: 2px 5px; border-radius: 10px; font-weight: 700; }
+
+    .system-card { margin-top: auto; padding: 12px; border-radius: 12px; background: linear-gradient(145deg, rgba(84,227,155,.1), rgba(81,213,209,.035)); border: 1px solid rgba(84,227,155,.12); }
+    .system-line { display:flex; align-items:center; justify-content:space-between; font-size:11px; color:var(--muted); }
+    .system-line strong { color:var(--text); font-weight:500; }
+    .status-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 12px var(--green); display:inline-block; margin-right:5px; }
+    .progress { height:4px; border-radius:4px; background:rgba(255,255,255,.06); overflow:hidden; margin:10px 0 7px; }
+    .progress span { display:block; height:100%; width:68%; background:linear-gradient(90deg,var(--green-2),var(--cyan)); }
+
+    .main { min-width: 0; display:flex; flex-direction:column; }
+    .topbar { height:64px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:16px; padding:0 22px; background:rgba(8,20,17,.72); backdrop-filter:blur(14px); }
+    .title-wrap { min-width:220px; }
+    .title-wrap h2 { font-size:15px; margin:0; font-weight:600; }
+    .title-wrap p { font-size:10px; margin:3px 0 0; color:var(--muted); }
+    .search { flex:1; max-width:560px; position:relative; }
+    .search input { width:100%; background:rgba(255,255,255,.035); border:1px solid var(--line); border-radius:10px; padding:10px 40px 10px 36px; color:var(--text); outline:none; font-size:12px; }
+    .search input:focus { border-color:rgba(84,227,155,.5); box-shadow:0 0 0 3px rgba(84,227,155,.08); }
+    .search::before { content:"⌕"; position:absolute; left:13px; top:6px; color:var(--muted); font-size:19px; }
+    .search kbd { position:absolute; right:10px; top:8px; color:#6d8981; font-size:9px; border:1px solid var(--line); padding:3px 6px; border-radius:5px; }
+    .top-actions { margin-left:auto; display:flex; gap:8px; align-items:center; }
+    .icon-btn, .ghost-btn, .primary-btn { border:1px solid var(--line); background:rgba(255,255,255,.035); border-radius:9px; cursor:pointer; transition:.18s; }
+    .icon-btn { width:36px; height:36px; position:relative; }
+    .icon-btn:hover, .ghost-btn:hover { background:rgba(255,255,255,.07); }
+    .icon-btn .ping { width:5px;height:5px;border-radius:50%;background:var(--red);position:absolute;right:7px;top:7px; }
+    .avatar { width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#254b40,#152a24);display:grid;place-items:center;font-size:11px;border:1px solid var(--line); }
+
+    .content { padding:16px 18px 18px; overflow:auto; min-height:0; }
+    .hero-row { display:grid; grid-template-columns: minmax(0, 1.55fr) minmax(300px, .45fr); gap:14px; min-height:520px; }
+    .panel { background:rgba(13,27,24,.82); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden; }
+
+    .map-panel { position:relative; min-height:520px; }
+    .map-head { position:absolute; z-index:5; left:14px; right:14px; top:13px; display:flex; align-items:center; gap:8px; pointer-events:none; }
+    .map-head > * { pointer-events:auto; }
+    .map-title { background:rgba(7,17,15,.86); border:1px solid var(--line); backdrop-filter:blur(10px); border-radius:10px; padding:9px 12px; }
+    .map-title strong { display:block; font-size:12px; font-weight:600; }
+    .map-title span { display:block; color:var(--muted); font-size:9px; margin-top:2px; }
+    .map-pills { display:flex; gap:5px; margin-left:auto; }
+    .map-pill { border:1px solid var(--line); background:rgba(7,17,15,.86); color:#9db4ae; padding:8px 10px; border-radius:9px; font-size:10px; cursor:pointer; backdrop-filter:blur(10px); }
+    .map-pill.active { color:#082015; background:var(--green); border-color:var(--green); font-weight:650; }
+
+    .map-canvas { position:absolute; inset:0; overflow:hidden; background:#0a1917; }
+    .map-canvas svg { width:100%; height:100%; display:block; }
+    .map-canvas::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(to bottom,rgba(7,17,15,.2),transparent 18%,transparent 72%,rgba(7,17,15,.55)); }
+    .map-tools { position:absolute; z-index:5; top:82px; left:14px; display:flex; flex-direction:column; gap:5px; }
+    .map-tool { width:34px;height:34px;border-radius:8px;border:1px solid var(--line);background:rgba(7,17,15,.9);cursor:pointer;color:#adc0bb; }
+    .map-tool:hover { color:var(--green); background:#10241f; }
+    .zoom-level { font-size:9px; color:var(--muted); text-align:center; padding:3px 0; }
+
+    .layer-drawer { position:absolute; z-index:5; right:14px; top:82px; width:218px; padding:12px; background:rgba(7,17,15,.9); border:1px solid var(--line); border-radius:11px; backdrop-filter:blur(12px); transition:.2s; }
+    .layer-drawer.closed { transform:translateX(245px); opacity:0; pointer-events:none; }
+    .drawer-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+    .drawer-head strong { font-size:11px; font-weight:600; }
+    .drawer-head button { border:0;background:none;color:var(--muted);cursor:pointer; }
+    .layer-row { display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid rgba(255,255,255,.035); }
+    .layer-row:last-child { border-bottom:0; }
+    .layer-swatch { width:24px;height:24px;border-radius:6px;overflow:hidden;flex:none; }
+    .layer-swatch.s1 { background:linear-gradient(135deg,#1a4c3d,#d1b266,#336b56); }
+    .layer-swatch.s2 { background:linear-gradient(135deg,#183251,#2d8791,#89d8c7); }
+    .layer-swatch.s3 { background:linear-gradient(135deg,#472d20,#c35c35,#f3c36a); }
+    .layer-info { flex:1; min-width:0; }
+    .layer-info b { font-size:10px; display:block; font-weight:500; }
+    .layer-info span { font-size:8px; color:var(--muted); }
+    .switch { width:29px;height:16px;border-radius:10px;background:#22352f;border:0;position:relative;cursor:pointer;flex:none; }
+    .switch::after { content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:#738b84;left:3px;top:2.5px;transition:.18s; }
+    .switch.on { background:rgba(84,227,155,.3); }
+    .switch.on::after { background:var(--green); transform:translateX(12px); }
+
+    .map-bottom { position:absolute; z-index:5; left:14px; bottom:14px; right:14px; display:flex; align-items:flex-end; gap:10px; }
+    .coordinate { background:rgba(7,17,15,.86); border:1px solid var(--line); border-radius:8px; color:#83a198; font-size:9px; padding:7px 9px; }
+    .timeline { flex:1; max-width:430px; margin-left:auto; background:rgba(7,17,15,.9); border:1px solid var(--line); border-radius:10px; padding:9px 11px; }
+    .timeline-head { display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-bottom:7px; }
+    .timeline-head b { color:var(--text); font-weight:500; }
+    .time-track { height:4px;background:#1b322b;border-radius:4px;position:relative; }
+    .time-track .fill { position:absolute;left:9%;right:12%;top:0;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));border-radius:4px; }
+    .time-track .knob { position:absolute;right:12%;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(84,227,155,.7); }
+
+    .marker { position:absolute; z-index:3; transform:translate(-50%,-50%); }
+    .marker .pulse { width:18px;height:18px;border-radius:50%;border:1px solid var(--green);background:rgba(84,227,155,.15);position:relative; }
+    .marker .pulse::after { content:"";position:absolute;inset:4px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green); }
+    .marker.alert .pulse { border-color:var(--amber);background:rgba(240,195,106,.15); }
+    .marker.alert .pulse::after { background:var(--amber);box-shadow:0 0 14px var(--amber); }
+    .marker-label { position:absolute;left:24px;top:-8px;white-space:nowrap;background:rgba(7,17,15,.86);border:1px solid var(--line);padding:5px 7px;border-radius:6px;font-size:9px;color:#c8dad5; }
+    .aoi { position:absolute; z-index:2; left:36%; top:33%; width:25%; height:25%; border:1.5px solid var(--green); background:rgba(84,227,155,.05); transform:rotate(-7deg); box-shadow:inset 0 0 30px rgba(84,227,155,.07); }
+    .aoi::before,.aoi::after { content:""; position:absolute; width:5px;height:5px;background:var(--green); }
+    .aoi::before { left:-3px;top:-3px; box-shadow:calc(100% + 1px) 0 var(--green); }
+    .aoi::after { left:-3px;bottom:-3px; box-shadow:calc(100% + 1px) 0 var(--green); }
+
+    .right-stack { display:flex; flex-direction:column; gap:14px; min-width:0; }
+    .agent-panel { padding:14px; }
+    .panel-heading { display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px; }
+    .panel-heading h3 { font-size:12px;margin:0;font-weight:600; }
+    .panel-heading span { color:var(--muted);font-size:9px; }
+    .ghost-btn,.primary-btn { padding:8px 10px; font-size:10px; }
+    .primary-btn { border-color:var(--green);background:var(--green);color:#062016;font-weight:700; }
+    .primary-btn:hover { background:#6af0ad; }
+    .agent-item { display:grid;grid-template-columns:32px 1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.045); }
+    .agent-item:last-child { border-bottom:0; }
+    .agent-avatar { width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#17342c;color:var(--green);font-size:13px;border:1px solid rgba(84,227,155,.12); }
+    .agent-info b { display:block;font-size:10px;font-weight:550; }
+    .agent-info span { color:var(--muted);font-size:8px; }
+    .agent-state { font-size:8px;padding:4px 6px;border-radius:8px;background:rgba(84,227,155,.1);color:var(--green); }
+    .agent-state.busy { background:rgba(240,195,106,.1);color:var(--amber); }
+
+    .mission-panel { padding:14px; flex:1; }
+    .mission-stat { display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px; }
+    .mission-stat strong { font-size:27px;font-weight:500;letter-spacing:-1px; }
+    .mission-stat span { color:var(--green);font-size:9px; }
+    .bar-chart { height:72px;display:flex;align-items:flex-end;gap:5px;border-bottom:1px solid var(--line);padding-bottom:1px;margin-bottom:13px; }
+    .bar-chart i { flex:1;background:linear-gradient(to top,rgba(84,227,155,.18),var(--green));border-radius:3px 3px 0 0;min-width:4px;opacity:.7; }
+    .bar-chart i:nth-child(3n) { background:linear-gradient(to top,rgba(81,213,209,.13),var(--cyan)); }
+    .metric-grid { display:grid;grid-template-columns:1fr 1fr;gap:8px; }
+    .metric { background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.045);border-radius:9px;padding:9px; }
+    .metric span { font-size:8px;color:var(--muted);display:block; }
+    .metric b { font-size:14px;font-weight:550;display:block;margin-top:4px; }
+
+    .bottom-grid { display:grid;grid-template-columns:1.15fr .85fr 1fr;gap:14px;margin-top:14px; }
+    .bottom-panel { padding:14px; min-height:210px; }
+    .task-row { display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04); }
+    .task-row,.finding,.marker { cursor:pointer; }
+    .task-icon { width:31px;height:31px;border-radius:8px;background:rgba(108,166,255,.1);color:var(--blue);display:grid;place-items:center;font-size:12px; }
+    .task-icon.warn { background:rgba(240,195,106,.1);color:var(--amber); }
+    .task-icon.good { background:rgba(84,227,155,.1);color:var(--green); }
+    .task-info b { display:block;font-size:10px;font-weight:500; }
+    .task-info span { font-size:8px;color:var(--muted); }
+    .task-progress { width:62px;text-align:right; }
+    .task-progress b { font-size:9px;color:#cde1db;font-weight:500; }
+    .mini-track { height:3px;background:#20332e;border-radius:3px;margin-top:5px;overflow:hidden; }
+    .mini-track span { display:block;height:100%;background:var(--green); }
+
+    .sensor-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:8px; }
+    .sensor { min-height:64px;border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:9px;background:rgba(255,255,255,.025);cursor:pointer;transition:.18s; }
+    .sensor:hover { border-color:rgba(84,227,155,.26);transform:translateY(-1px); }
+    .sensor-top { display:flex;justify-content:space-between;align-items:center; }
+    .sensor-top b { font-size:10px;font-weight:550; }
+    .sensor-top i { width:7px;height:7px;border-radius:50%;background:var(--green); }
+    .sensor p { margin:8px 0 0;color:var(--muted);font-size:8px;line-height:1.5; }
+
+    .finding { display:flex;gap:9px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04); }
+    .finding:last-child { border-bottom:0; }
+    .finding-dot { width:8px;height:8px;border-radius:50%;background:var(--green);margin-top:4px;box-shadow:0 0 9px rgba(84,227,155,.5); }
+    .finding-dot.warn { background:var(--amber);box-shadow:0 0 9px rgba(240,195,106,.4); }
+    .finding-content { flex:1; }
+    .finding-content b { font-size:10px;font-weight:500;display:block; }
+    .finding-content p { font-size:8px;color:var(--muted);line-height:1.55;margin:4px 0; }
+    .finding-meta { display:flex;justify-content:space-between;color:#617d75;font-size:8px; }
+
+    .capability-view { display:none; }
+    .capability-view.active { display:block; }
+    .cap-hero { padding:20px;display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:14px; }
+    .cap-hero h3 { margin:0 0 7px;font-size:18px;font-weight:600; }
+    .cap-hero p { margin:0;color:var(--muted);font-size:11px;line-height:1.7;max-width:720px; }
+    .cap-tags { display:flex;gap:6px;flex-wrap:wrap;margin-top:13px; }
+    .tag { font-size:9px;color:#9dc3b8;background:rgba(84,227,155,.07);border:1px solid rgba(84,227,155,.12);padding:5px 7px;border-radius:7px; }
+    .feature-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px; }
+    .feature-card { min-height:156px;padding:16px;position:relative;transition:.18s;cursor:pointer; }
+    .feature-card:hover { transform:translateY(-2px);border-color:rgba(84,227,155,.25); }
+    .feature-icon { width:35px;height:35px;border-radius:10px;display:grid;place-items:center;background:rgba(84,227,155,.09);color:var(--green);margin-bottom:16px; }
+    .feature-card h4 { font-size:12px;margin:0 0 7px;font-weight:550; }
+    .feature-card p { font-size:9px;color:var(--muted);line-height:1.65;margin:0; }
+    .feature-card .arrow { position:absolute;right:14px;top:14px;color:#55736a; }
+    .feature-card footer { margin-top:13px;display:flex;align-items:center;justify-content:space-between;font-size:8px;color:#627d75; }
+    .ready { color:var(--green); }
+
+    .workspace-head { display:flex;align-items:center;gap:12px;margin-bottom:12px; }
+    .back-btn { width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);cursor:pointer;color:var(--muted); }
+    .back-btn:hover { color:var(--green);background:rgba(84,227,155,.06); }
+    .workspace-title { flex:1;min-width:0; }
+    .workspace-title .crumb { color:#66837b;font-size:8px;margin-bottom:4px; }
+    .workspace-title h3 { margin:0;font-size:15px;font-weight:600; }
+    .workspace-title p { margin:3px 0 0;color:var(--muted);font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+    .workspace-actions { display:flex;gap:7px; }
+    .workspace-tabs { display:flex;gap:4px;padding:5px;background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow-x:auto; }
+    .workspace-tab { border:0;background:transparent;color:#748f87;padding:8px 12px;border-radius:7px;font-size:10px;cursor:pointer;white-space:nowrap; }
+    .workspace-tab.active { background:#1a302a;color:var(--green); }
+    .workspace-grid { display:grid;grid-template-columns:220px minmax(420px,1fr) 274px;gap:12px;min-height:610px; }
+    .work-pane { padding:13px;min-width:0; }
+    .pane-title { display:flex;align-items:center;justify-content:space-between;margin-bottom:12px; }
+    .pane-title h4 { margin:0;font-size:11px;font-weight:600; }
+    .pane-title span { color:var(--muted);font-size:8px; }
+    .config-group { border-bottom:1px solid rgba(255,255,255,.045);padding-bottom:13px;margin-bottom:13px; }
+    .config-group:last-child { border-bottom:0;margin-bottom:0; }
+    .config-label { display:block;font-size:8px;color:#7e9991;margin-bottom:7px; }
+    .work-select,.work-input { width:100%;border:1px solid var(--line);background:#10211d;color:var(--text);border-radius:7px;padding:8px;font-size:9px;outline:none;margin-bottom:7px; }
+    .chip-row { display:flex;gap:5px;flex-wrap:wrap; }
+    .choice-chip { border:1px solid var(--line);background:rgba(255,255,255,.025);color:#78948b;border-radius:6px;padding:5px 6px;font-size:8px;cursor:pointer; }
+    .choice-chip.active { color:var(--green);border-color:rgba(84,227,155,.35);background:rgba(84,227,155,.07); }
+    .source-item { display:flex;gap:7px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.035); }
+    .source-item:last-child { border:0; }
+    .source-icon { width:26px;height:26px;border-radius:7px;background:rgba(81,213,209,.08);display:grid;place-items:center;color:var(--cyan);font-size:10px; }
+    .source-info { flex:1;min-width:0; }
+    .source-info b { display:block;font-size:9px;font-weight:500; }
+    .source-info span { display:block;font-size:7px;color:var(--muted);margin-top:2px; }
+    .source-check { width:12px;height:12px;accent-color:var(--green); }
+    .analysis-stage { display:flex;flex-direction:column;gap:12px;min-width:0; }
+    .analysis-canvas { min-height:390px;position:relative;overflow:hidden;background:#0a1917; }
+    .analysis-canvas svg { width:100%;height:100%;position:absolute;inset:0; }
+    .canvas-top { position:absolute;z-index:2;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:center; }
+    .canvas-badge { background:rgba(7,17,15,.88);border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:8px;color:#9bb2ab; }
+    .detection-box { position:absolute;border:1.5px solid var(--green);background:rgba(84,227,155,.04); }
+    .detection-box span { position:absolute;left:-1px;top:-17px;background:var(--green);color:#052016;font-size:7px;padding:3px 5px;white-space:nowrap; }
+    .detection-box.warn { border-color:var(--amber); }
+    .detection-box.warn span { background:var(--amber); }
+    .canvas-scale { position:absolute;z-index:2;left:14px;bottom:12px;font-size:8px;color:#91aaa3;background:rgba(7,17,15,.78);padding:5px 7px;border-radius:5px; }
+    .pipeline { padding:13px; }
+    .pipeline-row { display:flex;align-items:center;gap:7px;overflow-x:auto;padding:4px 0; }
+    .pipeline-node { min-width:104px;border:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:8px;padding:9px; }
+    .pipeline-node.active { border-color:rgba(84,227,155,.35);background:rgba(84,227,155,.055); }
+    .pipeline-node b { display:block;font-size:9px;font-weight:500; }
+    .pipeline-node span { color:var(--muted);font-size:7px;display:block;margin-top:4px; }
+    .pipeline-arrow { color:#426158;font-size:12px; }
+    .result-summary { display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px; }
+    .result-metric { padding:9px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.045);border-radius:8px; }
+    .result-metric span { color:var(--muted);font-size:7px;display:block; }
+    .result-metric b { font-size:13px;font-weight:550;display:block;margin-top:4px; }
+    .result-list { margin-top:8px; }
+    .result-item { padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04); }
+    .result-item b { display:flex;justify-content:space-between;font-size:9px;font-weight:500; }
+    .result-item b span { color:var(--green); }
+    .result-item p { margin:4px 0 0;color:var(--muted);font-size:7px;line-height:1.5; }
+    .agent-log { margin-top:10px;padding:9px;border-radius:8px;background:#0a1714;border:1px solid rgba(255,255,255,.04);font-size:7px;color:#6f8e85;line-height:1.7; }
+    .agent-log em { color:var(--green);font-style:normal; }
+    .secondary-panel { display:none;padding:16px;min-height:610px; }
+    .secondary-panel.active { display:block; }
+    .secondary-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:10px; }
+    .secondary-card { background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05);border-radius:9px;padding:13px;min-height:100px; }
+    .secondary-card b { font-size:10px;font-weight:500;display:block; }
+    .secondary-card span { color:var(--muted);font-size:8px;display:block;margin-top:6px;line-height:1.5; }
+    .record-table { width:100%;border-collapse:collapse;font-size:9px; }
+    .record-table th { text-align:left;color:#6e8a82;font-weight:500;padding:9px 7px;border-bottom:1px solid var(--line); }
+    .record-table td { padding:11px 7px;border-bottom:1px solid rgba(255,255,255,.04);color:#aac0ba; }
+    .record-table td:first-child { color:var(--text); }
+    .status-ok { color:var(--green)!important; }
+
+    .module-layout { display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:12px;min-height:610px; }
+    .module-layout.two { grid-template-columns:280px minmax(0,1fr); }
+    .module-layout.report { grid-template-columns:210px minmax(500px,1fr) 250px; }
+    .module-pane { padding:14px;min-width:0; }
+    .module-section { padding-bottom:13px;margin-bottom:13px;border-bottom:1px solid rgba(255,255,255,.045); }
+    .module-section:last-child { margin-bottom:0;border-bottom:0; }
+    .module-section h5 { margin:0 0 8px;font-size:9px;font-weight:550;color:#b8cdc7; }
+    .filter-row { display:grid;grid-template-columns:1fr 1fr;gap:7px; }
+    .filter-row .work-select,.filter-row .work-input { margin:0; }
+    .catalog-list { display:flex;flex-direction:column;gap:8px; }
+    .catalog-item { display:grid;grid-template-columns:78px 1fr auto;gap:10px;padding:9px;border:1px solid rgba(255,255,255,.05);border-radius:9px;background:rgba(255,255,255,.02);cursor:pointer; }
+    .catalog-item.active { border-color:rgba(84,227,155,.35);background:rgba(84,227,155,.045); }
+    .thumb { border-radius:7px;background:linear-gradient(135deg,#24483a,#6b7251,#17372f);min-height:58px;position:relative;overflow:hidden; }
+    .thumb::after { content:"";position:absolute;inset:0;background:repeating-linear-gradient(28deg,transparent 0 12px,rgba(255,255,255,.045) 13px 14px); }
+    .item-main b { font-size:10px;font-weight:500;display:block; }
+    .item-main p { margin:5px 0;color:var(--muted);font-size:8px;line-height:1.5; }
+    .item-tags { display:flex;gap:4px;flex-wrap:wrap; }
+    .item-tags span { font-size:7px;padding:3px 5px;border-radius:5px;background:rgba(255,255,255,.04);color:#7f9b93; }
+    .item-side { text-align:right;font-size:8px;color:var(--green); }
+    .preview-map { min-height:310px;border-radius:10px;position:relative;overflow:hidden;background:linear-gradient(145deg,#14332d,#0b2423 55%,#203e32); }
+    .preview-map::before { content:"";position:absolute;width:72%;height:60%;left:10%;top:20%;background:#365442;clip-path:polygon(0 24%,24% 0,54% 14%,74% 3%,100% 38%,82% 70%,56% 65%,32% 100%,8% 73%);opacity:.65; }
+    .preview-map::after { content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(160,210,192,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(160,210,192,.06) 1px,transparent 1px);background-size:34px 34px; }
+    .map-overlay-label { position:absolute;z-index:2;background:rgba(7,17,15,.86);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:8px;color:#a8bdb7; }
+    .domain-stats { display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px; }
+    .domain-stat { padding:11px;border:1px solid rgba(255,255,255,.05);border-radius:9px;background:rgba(255,255,255,.025); }
+    .domain-stat span { display:block;color:var(--muted);font-size:7px; }
+    .domain-stat b { display:block;font-size:16px;font-weight:550;margin-top:5px; }
+    .domain-stat em { display:block;font-size:7px;color:var(--green);font-style:normal;margin-top:3px; }
+    .chart-shell { min-height:220px;position:relative;padding:16px 12px 20px;border-radius:10px;background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.04);overflow:hidden; }
+    .line-chart { width:100%;height:180px; }
+    .split-view { display:grid;grid-template-columns:1fr 1fr;gap:4px;min-height:330px;position:relative; }
+    .split-scene { position:relative;overflow:hidden;background:linear-gradient(145deg,#193930,#4a5940,#18352f); }
+    .split-scene.after { filter:saturate(1.15); }
+    .split-scene::before { content:"";position:absolute;inset:0;background:repeating-linear-gradient(34deg,transparent 0 30px,rgba(255,255,255,.035) 31px 32px); }
+    .split-scene label { position:absolute;left:10px;top:10px;z-index:2;background:rgba(7,17,15,.8);font-size:8px;padding:5px 7px;border-radius:5px; }
+    .change-polygon { position:absolute;border:2px solid var(--amber);background:rgba(240,195,106,.08);clip-path:polygon(8% 18%,70% 0,100% 62%,42% 100%,0 73%); }
+    .severity-list { display:flex;flex-direction:column;gap:7px; }
+    .severity-item { display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:7px;background:rgba(255,255,255,.025); }
+    .severity-item i { width:7px;height:7px;border-radius:50%;background:var(--green); }
+    .severity-item.warn i { background:var(--amber); }
+    .severity-item.danger i { background:var(--red); }
+    .severity-item b { font-size:9px;font-weight:500; }
+    .severity-item span { font-size:8px;color:var(--muted); }
+    .vessel-list { display:flex;flex-direction:column;gap:6px; }
+    .vessel-row { display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:7px;background:rgba(255,255,255,.025); }
+    .vessel-row .ship { width:28px;height:28px;border-radius:7px;background:rgba(81,213,209,.08);display:grid;place-items:center;color:var(--cyan); }
+    .vessel-row b { display:block;font-size:9px;font-weight:500; }
+    .vessel-row span { display:block;color:var(--muted);font-size:7px;margin-top:2px; }
+    .vessel-row em { font-size:8px;color:var(--green);font-style:normal; }
+    .field-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:7px; }
+    .field-cell { min-height:78px;border-radius:7px;padding:8px;background:linear-gradient(135deg,#315a36,#6e7c3f);position:relative;cursor:pointer; }
+    .field-cell:nth-child(3n) { background:linear-gradient(135deg,#76673a,#405e35); }
+    .field-cell b { font-size:8px;background:rgba(7,17,15,.65);padding:3px 5px;border-radius:4px; }
+    .field-cell span { position:absolute;bottom:7px;right:7px;font-size:8px;color:#e0f2e8; }
+    .heatmap { display:grid;grid-template-columns:repeat(16,1fr);gap:2px;height:235px; }
+    .heatmap i { border-radius:2px;background:rgba(81,213,209,.08); }
+    .heatmap i:nth-child(5n) { background:rgba(84,227,155,.32); }
+    .heatmap i:nth-child(11n) { background:rgba(240,195,106,.65); }
+    .heatmap i:nth-child(17n) { background:rgba(255,127,120,.8); }
+    .agent-canvas { min-height:420px;position:relative;background-image:radial-gradient(circle,rgba(132,179,165,.14) 1px,transparent 1px);background-size:22px 22px; }
+    .agent-node { position:absolute;width:128px;padding:11px;border-radius:10px;background:#10231f;border:1px solid rgba(84,227,155,.22); }
+    .agent-node b { font-size:9px;font-weight:500;display:block; }
+    .agent-node span { color:var(--muted);font-size:7px;display:block;margin-top:4px; }
+    .agent-node::after { content:"";position:absolute;width:52px;height:1px;background:#315d50;right:-53px;top:50%; }
+    .agent-node.last::after { display:none; }
+    .knowledge-graph { min-height:420px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(84,227,155,.08),transparent 45%); }
+    .graph-node { position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;text-align:center;background:#14342b;border:1px solid rgba(84,227,155,.35);font-size:8px;color:#cde5dd;box-shadow:0 0 22px rgba(84,227,155,.08); }
+    .graph-node.main { width:88px;height:88px; }
+    .graph-node.sub { width:62px;height:62px;background:#152a27;border-color:rgba(81,213,209,.25); }
+    .graph-line { position:absolute;height:1px;background:#31584f;transform-origin:left center; }
+    .workflow-canvas { min-height:500px;padding:28px;display:flex;align-items:center;gap:15px;overflow-x:auto;background-image:radial-gradient(circle,rgba(132,179,165,.12) 1px,transparent 1px);background-size:20px 20px; }
+    .flow-node { min-width:145px;padding:13px;border-radius:10px;background:#11241f;border:1px solid var(--line); }
+    .flow-node.trigger { border-color:rgba(108,166,255,.4); }
+    .flow-node.agent { border-color:rgba(84,227,155,.4); }
+    .flow-node.output { border-color:rgba(240,195,106,.4); }
+    .flow-node b { font-size:10px;font-weight:500;display:block; }
+    .flow-node span { font-size:7px;color:var(--muted);display:block;margin-top:5px; }
+    .flow-link { min-width:36px;height:1px;background:#42645a;position:relative; }
+    .flow-link::after { content:"›";position:absolute;right:-2px;top:-8px;color:#64877d; }
+    .report-outline button { display:block;width:100%;border:0;background:transparent;color:#78948b;text-align:left;padding:8px;border-radius:6px;font-size:9px;cursor:pointer; }
+    .report-outline button.active { background:rgba(84,227,155,.08);color:var(--green); }
+    .document-page { width:min(720px,100%);min-height:720px;margin:0 auto;background:#ecf3f0;color:#17231f;border-radius:3px;padding:52px 58px;box-shadow:0 18px 45px rgba(0,0,0,.35); }
+    .document-page h1 { font-size:23px;margin:0 0 7px;font-weight:600; }
+    .document-page .doc-meta { color:#68756f;font-size:9px;border-bottom:1px solid #cbd7d1;padding-bottom:18px;margin-bottom:22px; }
+    .document-page h2 { font-size:14px;margin:20px 0 8px;font-weight:600; }
+    .document-page p { font-size:10px;line-height:1.8;color:#394740; }
+    .doc-map { height:230px;border-radius:4px;background:linear-gradient(145deg,#aac6b4,#547760,#b2a269);position:relative;overflow:hidden; }
+    .doc-map::after { content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:30px 30px; }
+    .asset-card { padding:9px;border:1px solid rgba(255,255,255,.05);border-radius:8px;margin-bottom:7px;background:rgba(255,255,255,.02); }
+    .asset-card b { font-size:9px;font-weight:500;display:block; }
+    .asset-card span { color:var(--muted);font-size:7px;display:block;margin-top:3px; }
+
+    .modal-backdrop { position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;place-items:center;padding:20px;backdrop-filter:blur(7px); }
+    .modal-backdrop.open { display:grid; }
+    .modal { width:min(680px,100%);background:#0c1a17;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5);overflow:hidden; }
+    .modal-head { padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between; }
+    .modal-head h3 { margin:0;font-size:14px; }
+    .modal-head button { border:0;background:none;color:var(--muted);cursor:pointer;font-size:17px; }
+    .modal-body { padding:18px; }
+    .steps { display:flex;gap:6px;margin-bottom:18px; }
+    .step { flex:1;font-size:9px;color:#617a73;position:relative;padding-top:8px;border-top:2px solid #1d332d; }
+    .step.active { color:var(--green);border-color:var(--green); }
+    .form-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px; }
+    .field { display:flex;flex-direction:column;gap:6px; }
+    .field.full { grid-column:1/-1; }
+    .field label { font-size:9px;color:#92aaa3; }
+    .field select,.field input { border:1px solid var(--line);background:#10211d;color:var(--text);border-radius:8px;padding:10px;font-size:10px;outline:none; }
+    .model-options { display:grid;grid-template-columns:repeat(3,1fr);gap:8px; }
+    .model-option { border:1px solid var(--line);border-radius:9px;padding:10px;cursor:pointer;background:rgba(255,255,255,.02); }
+    .model-option.selected { border-color:var(--green);background:rgba(84,227,155,.06); }
+    .model-option b { font-size:10px;display:block;font-weight:500; }
+    .model-option span { font-size:8px;color:var(--muted); }
+    .modal-foot { padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px; }
+
+    .toast { position:fixed;right:24px;bottom:24px;z-index:40;background:#12241f;border:1px solid rgba(84,227,155,.22);border-radius:11px;padding:12px 14px;box-shadow:var(--shadow);display:flex;gap:10px;align-items:center;transform:translateY(100px);opacity:0;transition:.25s; }
+    .toast.show { transform:translateY(0);opacity:1; }
+    .toast-icon { width:28px;height:28px;border-radius:8px;background:rgba(84,227,155,.1);display:grid;place-items:center;color:var(--green); }
+    .toast b { display:block;font-size:10px;font-weight:550; }
+    .toast span { display:block;color:var(--muted);font-size:8px;margin-top:2px; }
+
+    @media (max-width: 1120px) {
+      .app { grid-template-columns: 72px 1fr; }
+      .brand-copy,.nav-label,.nav-section,.nav-badge,.system-card { display:none; }
+      .brand { justify-content:center;padding-left:0;padding-right:0; }
+      .nav-item { justify-content:center;padding:10px; }
+      .nav-icon { font-size:16px; }
+      .bottom-grid { grid-template-columns:1fr 1fr; }
+      .bottom-grid > :last-child { grid-column:1/-1; }
+      .workspace-grid { grid-template-columns:200px 1fr; }
+      .workspace-grid > .work-pane:last-child { grid-column:1/-1; }
+      .module-layout,.module-layout.report { grid-template-columns:220px 1fr; }
+      .module-layout > :last-child,.module-layout.report > :last-child { grid-column:1/-1; }
+    }
+    @media (max-width: 860px) {
+      body { overflow:auto; }
+      .app { height:auto;min-height:100vh; }
+      .main { min-width:0; }
+      .content { overflow:visible; }
+      .hero-row { grid-template-columns:1fr; }
+      .right-stack { display:grid;grid-template-columns:1fr 1fr; }
+      .bottom-grid,.feature-grid { grid-template-columns:1fr; }
+      .bottom-grid > :last-child { grid-column:auto; }
+      .topbar { padding:0 12px; }
+      .title-wrap p,.search kbd { display:none; }
+      .layer-drawer { display:none; }
+      .workspace-grid { grid-template-columns:1fr; }
+      .workspace-grid > .work-pane:last-child { grid-column:auto; }
+      .workspace-actions { display:none; }
+      .secondary-grid { grid-template-columns:1fr; }
+      .module-layout,.module-layout.two,.module-layout.report { grid-template-columns:1fr; }
+      .module-layout > :last-child,.module-layout.report > :last-child { grid-column:auto; }
+      .domain-stats { grid-template-columns:1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"></div>
+        <div class="brand-copy"><h1>GeoPilot</h1><small>GEONEMO INTELLIGENCE</small></div>
+      </div>
+      <div class="nav-scroll">
+        <div class="nav-section">工作空间</div>
+        <button class="nav-item active" data-page="dashboard" data-title="全球态势总览" data-sub="实时遥感监测与智能研判"><span class="nav-icon">◉</span><span class="nav-label">态势总览</span></button>
+        <button class="nav-item" data-page="map" data-title="地图工作台" data-sub="多源数据叠加、标注与空间分析"><span class="nav-icon">⌖</span><span class="nav-label">地图工作台</span></button>
+        <button class="nav-item" data-page="catalog" data-title="影像与数据目录" data-sub="统一检索卫星、雷达、无人机与业务数据"><span class="nav-icon">▦</span><span class="nav-label">数据目录</span><span class="nav-badge">12</span></button>
+        <div class="nav-section">智能分析</div>
+        <button class="nav-item" data-page="analysis" data-title="智能解译中心" data-sub="目标检测、分类、分割与语义检索"><span class="nav-icon">✣</span><span class="nav-label">智能解译</span></button>
+        <button class="nav-item" data-page="change" data-title="变化检测" data-sub="跨时相地表变化发现与归因"><span class="nav-icon">◫</span><span class="nav-label">变化检测</span></button>
+        <button class="nav-item" data-page="disaster" data-title="灾害应急" data-sub="火灾、洪涝、地震与滑坡快速评估"><span class="nav-icon">△</span><span class="nav-label">灾害应急</span></button>
+        <button class="nav-item" data-page="maritime" data-title="海洋与船舶" data-sub="船舶检测、港口监测与航迹研判"><span class="nav-icon">≈</span><span class="nav-label">海洋船舶</span></button>
+        <button class="nav-item" data-page="agriculture" data-title="农业遥感" data-sub="长势、估产、墒情与病虫害监测"><span class="nav-icon">♧</span><span class="nav-label">农业遥感</span></button>
+        <button class="nav-item" data-page="urban" data-title="城市与自然资源" data-sub="用地监管、建筑提取与生态监测"><span class="nav-icon">▥</span><span class="nav-label">城市资源</span></button>
+        <button class="nav-item" data-page="radar" data-title="SAR 与雷达分析" data-sub="雷达信号处理、仿真与全天候监测"><span class="nav-icon">≋</span><span class="nav-label">SAR / 雷达</span></button>
+        <div class="nav-section">智能体系统</div>
+        <button class="nav-item" data-page="agents" data-title="智能体中心" data-sub="编排地理空间智能体、技能与工具"><span class="nav-icon">◇</span><span class="nav-label">智能体中心</span><span class="nav-badge">6</span></button>
+        <button class="nav-item" data-page="knowledge" data-title="地理空间知识库" data-sub="管理发现、证据、空间关系与版本"><span class="nav-icon">◎</span><span class="nav-label">知识库 GKB</span></button>
+        <button class="nav-item" data-page="workflow" data-title="任务流编排" data-sub="构建自动化遥感分析流水线"><span class="nav-icon">⌁</span><span class="nav-label">任务流</span></button>
+        <button class="nav-item" data-page="reports" data-title="报告中心" data-sub="自动生成专题图、简报与决策报告"><span class="nav-icon">▤</span><span class="nav-label">报告中心</span></button>
+      </div>
+      <div class="system-card">
+        <div class="system-line"><span><i class="status-dot"></i>GeoNeMo 服务</span><strong>正常</strong></div>
+        <div class="progress"><span></span></div>
+        <div class="system-line"><span>GPU 资源池</span><strong>68%</strong></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="title-wrap"><h2 id="pageTitle">全球态势总览</h2><p id="pageSub">实时遥感监测与智能研判</p></div>
+        <div class="search"><input id="globalSearch" placeholder="搜索地点、影像、目标、任务或知识发现…"><kbd>⌘ K</kbd></div>
+        <div class="top-actions">
+          <button class="icon-btn" title="数据同步">↻</button>
+          <button class="icon-btn" title="消息通知">♧<span class="ping"></span></button>
+          <button class="primary-btn open-task">＋ 新建任务</button>
+          <div class="avatar">GX</div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section id="dashboard" class="capability-view active">
+          <div class="hero-row">
+            <div class="panel map-panel">
+              <div class="map-head">
+                <div class="map-title"><strong>东亚综合监测区</strong><span>Sentinel-2 · 10m · 2026-12-01 14:30</span></div>
+                <div class="map-pills"><button class="map-pill active">卫星</button><button class="map-pill">地形</button><button class="map-pill">夜光</button><button class="map-pill" id="layerBtn">图层 4</button></div>
+              </div>
+              <div class="map-canvas">
+                <svg viewBox="0 0 900 560" preserveAspectRatio="none" aria-label="模拟卫星地图">
+                  <defs>
+                    <linearGradient id="sea" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#0b2625"/><stop offset="1" stop-color="#0a1b1d"/></linearGradient>
+                    <linearGradient id="land" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#254238"/><stop offset=".55" stop-color="#173229"/><stop offset="1" stop-color="#294032"/></linearGradient>
+                    <filter id="soft"><feGaussianBlur stdDeviation="7"/></filter>
+                    <pattern id="grid" width="54" height="54" patternUnits="userSpaceOnUse"><path d="M54 0H0V54" fill="none" stroke="#8ec1b2" stroke-opacity=".055" stroke-width="1"/></pattern>
+                  </defs>
+                  <rect width="900" height="560" fill="url(#sea)"/>
+                  <path d="M-40 45 C115 20 170 92 245 127 C312 159 340 119 393 151 C459 191 455 247 526 255 C615 265 639 199 720 222 C792 243 815 318 950 302 L950 610 L-40 610Z" fill="url(#land)"/>
+                  <path d="M-30 105 C98 82 170 142 249 170 C325 197 350 174 414 210 C480 247 493 299 554 311 C640 329 690 270 759 293 C824 315 858 367 940 371" fill="none" stroke="#3a5c4d" stroke-width="14" stroke-opacity=".4"/>
+                  <path d="M158 51L193 93L179 137L211 166L195 211L235 247L213 290L254 319" fill="none" stroke="#2a655e" stroke-width="6" stroke-opacity=".5"/>
+                  <path d="M35 245 C165 218 269 260 342 334 C403 396 468 421 561 406 C650 391 731 410 844 488" fill="none" stroke="#4d6351" stroke-width="5" stroke-opacity=".33"/>
+                  <g fill="#66806a" opacity=".18" filter="url(#soft)"><circle cx="224" cy="215" r="55"/><circle cx="493" cy="332" r="68"/><circle cx="687" cy="300" r="52"/><circle cx="132" cy="382" r="43"/></g>
+                  <g stroke="#9ab1a7" stroke-opacity=".12" fill="none"><path d="M90 250L770 372"/><path d="M120 410L625 178"/><path d="M300 80L452 520"/><path d="M650 105L560 515"/></g>
+                  <g fill="#adc7bb" opacity=".16"><rect x="437" y="285" width="34" height="18" transform="rotate(12 437 285)"/><rect x="476" y="300" width="21" height="13" transform="rotate(12 476 300)"/><rect x="512" y="305" width="38" height="20" transform="rotate(12 512 305)"/><rect x="550" y="325" width="22" height="14" transform="rotate(12 550 325)"/></g>
+                  <rect width="900" height="560" fill="url(#grid)"/>
+                </svg>
+                <div class="aoi"></div>
+                <div class="marker" style="left:48%;top:45%"><div class="pulse"></div><div class="marker-label">新增建筑群 · 92%</div></div>
+                <div class="marker alert" style="left:61%;top:58%"><div class="pulse"></div><div class="marker-label">疑似热异常 · 中风险</div></div>
+                <div class="marker" style="left:32%;top:61%"><div class="pulse"></div><div class="marker-label">水体面积变化 · -6.4%</div></div>
+              </div>
+              <div class="map-tools"><button class="map-tool">＋</button><button class="map-tool">−</button><div class="zoom-level">Z 8.4</div><button class="map-tool">⌖</button><button class="map-tool">◇</button><button class="map-tool">⌁</button></div>
+              <div class="layer-drawer" id="layerDrawer">
+                <div class="drawer-head"><strong>图层管理</strong><button id="closeLayer">×</button></div>
+                <div class="layer-row"><div class="layer-swatch s1"></div><div class="layer-info"><b>Sentinel-2 真彩色</b><span>2026-12-01 · 10m</span></div><button class="switch on"></button></div>
+                <div class="layer-row"><div class="layer-swatch s2"></div><div class="layer-info"><b>地表覆盖分类</b><span>AI 解译 · 6 类</span></div><button class="switch on"></button></div>
+                <div class="layer-row"><div class="layer-swatch s3"></div><div class="layer-info"><b>变化检测结果</b><span>过去 30 天</span></div><button class="switch on"></button></div>
+                <div class="layer-row"><div class="layer-swatch" style="background:#17342d"></div><div class="layer-info"><b>业务边界</b><span>重点监测区</span></div><button class="switch"></button></div>
+              </div>
+              <div class="map-bottom"><div class="coordinate">121.4737°E · 31.2304°N · EPSG:4326</div><div class="timeline"><div class="timeline-head"><b>多时相影像</b><span>2026-11-01 — 2026-12-01</span></div><div class="time-track"><span class="fill"></span><span class="knob"></span></div></div></div>
+            </div>
+
+            <div class="right-stack">
+              <div class="panel agent-panel">
+                <div class="panel-heading"><div><h3>智能体协作</h3><span>GeoNeMo Agent Orchestration</span></div><button class="ghost-btn" data-nav="agents">管理</button></div>
+                <div class="agent-item"><div class="agent-avatar">⌕</div><div class="agent-info"><b>影像检索智能体</b><span>正在匹配最新可用影像</span></div><span class="agent-state busy">运行中</span></div>
+                <div class="agent-item"><div class="agent-avatar">✣</div><div class="agent-info"><b>目标解译智能体</b><span>完成 3 个区域识别</span></div><span class="agent-state">就绪</span></div>
+                <div class="agent-item"><div class="agent-avatar">◎</div><div class="agent-info"><b>知识融合智能体</b><span>已写入 28 条发现</span></div><span class="agent-state">同步</span></div>
+                <div class="agent-item"><div class="agent-avatar">▤</div><div class="agent-info"><b>报告生成智能体</b><span>等待分析结果</span></div><span class="agent-state">待命</span></div>
+              </div>
+              <div class="panel mission-panel">
+                <div class="panel-heading"><div><h3>今日任务吞吐</h3><span>GPU durable jobs</span></div><span style="color:var(--green)">● 实时</span></div>
+                <div class="mission-stat"><strong>1,284</strong><span>↑ 18.6% 较昨日</span></div>
+                <div class="bar-chart"><i style="height:28%"></i><i style="height:35%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:69%"></i><i style="height:62%"></i><i style="height:79%"></i><i style="height:58%"></i><i style="height:86%"></i><i style="height:72%"></i><i style="height:93%"></i><i style="height:81%"></i></div>
+                <div class="metric-grid"><div class="metric"><span>覆盖面积</span><b>68.2万 km²</b></div><div class="metric"><span>新增发现</span><b>326</b></div><div class="metric"><span>在轨数据源</span><b>18</b></div><div class="metric"><span>平均响应</span><b>2.4 min</b></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-grid">
+            <div class="panel bottom-panel"><div class="panel-heading"><div><h3>活跃分析任务</h3><span>工具任务与智能体执行队列</span></div><button class="ghost-btn" data-nav="workflow">查看全部</button></div>
+              <div class="task-row"><div class="task-icon good">▧</div><div class="task-info"><b>长江口岸线变化检测</b><span>Sentinel-2 · Change Detection Pack</span></div><div class="task-progress"><b>84%</b><div class="mini-track"><span style="width:84%"></span></div></div></div>
+              <div class="task-row"><div class="task-icon warn">△</div><div class="task-info"><b>西南林区火情巡检</b><span>热异常 + 烟羽识别 · 12 个 AOI</span></div><div class="task-progress"><b>57%</b><div class="mini-track"><span style="width:57%;background:var(--amber)"></span></div></div></div>
+              <div class="task-row"><div class="task-icon">≈</div><div class="task-info"><b>重点港区船舶盘点</b><span>Maritime Pack · SAR / 光学融合</span></div><div class="task-progress"><b>31%</b><div class="mini-track"><span style="width:31%;background:var(--blue)"></span></div></div></div>
+            </div>
+
+            <div class="panel bottom-panel"><div class="panel-heading"><div><h3>多源数据接入</h3><span>Packs 与传感器状态</span></div><button class="ghost-btn" data-nav="catalog">目录</button></div>
+              <div class="sensor-grid"><div class="sensor"><div class="sensor-top"><b>Sentinel</b><i></i></div><p>光学 / SAR<br>最近更新 4 分钟前</p></div><div class="sensor"><div class="sensor-top"><b>高分系列</b><i></i></div><p>光学 / 高光谱<br>已接入 6 个产品</p></div><div class="sensor"><div class="sensor-top"><b>气象数据</b><i></i></div><p>降水 / 风场 / 温度<br>全球逐小时</p></div><div class="sensor"><div class="sensor-top"><b>业务数据</b><i style="background:var(--amber)"></i></div><p>矢量 / 台账 / IoT<br>2 个源需更新</p></div></div>
+            </div>
+
+            <div class="panel bottom-panel"><div class="panel-heading"><div><h3>知识发现</h3><span>Geospatial Knowledge Base</span></div><button class="ghost-btn" data-nav="knowledge">进入 GKB</button></div>
+              <div class="finding"><i class="finding-dot warn"></i><div class="finding-content"><b>港区东南侧新增 3 艘大型船舶</b><p>光学影像与 SAR 回波交叉验证，置信度 94%。</p><div class="finding-meta"><span>海事观察智能体</span><span>14:26</span></div></div></div>
+              <div class="finding"><i class="finding-dot"></i><div class="finding-content"><b>农作区 NDVI 较同期上升 8.2%</b><p>覆盖 1,426 km²，长势整体优于五年均值。</p><div class="finding-meta"><span>农业分析智能体</span><span>13:48</span></div></div></div>
+              <div class="finding"><i class="finding-dot"></i><div class="finding-content"><b>城市扩张边界完成月度更新</b><p>新增建设用地 12.6 km²，证据已归档。</p><div class="finding-meta"><span>变化检测智能体</span><span>11:20</span></div></div></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="genericView" class="capability-view">
+          <div class="panel cap-hero">
+            <div><h3 id="capTitle">能力中心</h3><p id="capDesc"></p><div id="capTags" class="cap-tags"></div></div>
+            <button class="primary-btn open-task">＋ 启动分析任务</button>
+          </div>
+          <div id="featureGrid" class="feature-grid"></div>
+        </section>
+
+        <section id="workspaceView" class="capability-view">
+          <div class="workspace-head">
+            <button class="back-btn" id="backWorkspace">←</button>
+            <div class="workspace-title"><div class="crumb" id="workspaceCrumb">智能分析 / 能力工作台</div><h3 id="workspaceTitle">目标检测与计数</h3><p id="workspaceDesc">配置数据、模型和智能体协作流程，查看空间分析结果。</p></div>
+            <div class="workspace-actions"><button class="ghost-btn" data-action="save">保存方案</button><button class="ghost-btn" data-action="share">共享</button><button class="primary-btn" id="runWorkspace">▶ 运行分析</button></div>
+          </div>
+          <div class="workspace-tabs" role="tablist">
+            <button class="workspace-tab active" data-work-tab="work">分析工作台</button>
+            <button class="workspace-tab" data-work-tab="data">数据与样本</button>
+            <button class="workspace-tab" data-work-tab="model">模型与工具</button>
+            <button class="workspace-tab" data-work-tab="history">运行记录</button>
+            <button class="workspace-tab" data-work-tab="evidence">知识与证据</button>
+            <button class="workspace-tab" data-work-tab="permission">权限与发布</button>
+          </div>
+
+          <div id="workPanel" class="workspace-panel">
+            <div class="workspace-grid">
+              <aside class="panel work-pane">
+                <div class="pane-title"><h4>任务参数</h4><span>自动保存</span></div>
+                <div class="config-group"><label class="config-label">分析区域</label><select class="work-select"><option>当前地图 AOI</option><option>行政区划</option><option>上传 GeoJSON</option><option>从 GKB 选择</option></select><button class="ghost-btn" style="width:100%">⌖ 在地图上重新绘制</button></div>
+                <div class="config-group"><label class="config-label">观测时间</label><input class="work-input" type="date" value="2026-12-01"><div class="chip-row"><button class="choice-chip active">最新</button><button class="choice-chip">7 天</button><button class="choice-chip">30 天</button><button class="choice-chip">自定义</button></div></div>
+                <div class="config-group"><label class="config-label">数据源</label><div class="source-item"><div class="source-icon">S2</div><div class="source-info"><b>Sentinel-2 L2A</b><span>10m · 云量 3.2%</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-icon">S1</div><div class="source-info"><b>Sentinel-1 GRD</b><span>VV/VH · 降轨</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-icon">DEM</div><div class="source-info"><b>全球高程数据</b><span>30m · 地形校正</span></div><input class="source-check" type="checkbox"></div></div>
+                <div class="config-group"><label class="config-label">输出精度</label><div class="chip-row"><button class="choice-chip">快速</button><button class="choice-chip active">均衡</button><button class="choice-chip">精细</button></div></div>
+              </aside>
+
+              <div class="analysis-stage">
+                <div class="panel analysis-canvas">
+                  <svg viewBox="0 0 700 400" preserveAspectRatio="none" aria-label="分析结果预览"><defs><linearGradient id="workLand" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#29483b"/><stop offset="1" stop-color="#122d27"/></linearGradient><pattern id="workGrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#b4d8cb" stroke-opacity=".06"/></pattern></defs><rect width="700" height="400" fill="#0a2120"/><path d="M0 88C100 55 146 91 230 126c99 41 141 5 220 43 76 37 91 91 154 104 44 9 67 4 96 0v127H0Z" fill="url(#workLand)"/><path d="M-20 218C80 193 161 211 245 262c80 49 142 54 230 38 75-13 147 0 245 57" fill="none" stroke="#496c5c" stroke-opacity=".36" stroke-width="10"/><rect width="700" height="400" fill="url(#workGrid)"/></svg>
+                  <div class="canvas-top"><span class="canvas-badge" id="canvasMode">推理结果 · 目标检测</span><span class="canvas-badge">置信度 ≥ 0.75 · 12 个结果</span></div>
+                  <div class="detection-box" style="left:29%;top:40%;width:13%;height:15%"><span>目标 A · 96%</span></div><div class="detection-box" style="left:52%;top:55%;width:10%;height:12%"><span>目标 B · 91%</span></div><div class="detection-box warn" style="left:70%;top:38%;width:15%;height:18%"><span>待复核 · 78%</span></div><div class="canvas-scale">1000 m ━━━━━</div>
+                </div>
+                <div class="panel pipeline"><div class="pane-title"><h4>GeoNeMo 智能体流程</h4><span>5 个步骤 · 预计 2m 18s</span></div><div class="pipeline-row"><div class="pipeline-node active"><b>影像检索</b><span>Sentinel Pack</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node active"><b>GPU 预处理</b><span>cuGeo Raster</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node active"><b id="pipelineModel">模型推理</b><span>领域模型 Pack</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node"><b>证据融合</b><span>GKB Agent</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node"><b>成果生成</b><span>Report Agent</span></div></div></div>
+              </div>
+
+              <aside class="panel work-pane">
+                <div class="pane-title"><h4>实时结果</h4><span class="ready">● 已就绪</span></div>
+                <div class="result-summary"><div class="result-metric"><span>发现数量</span><b>12</b></div><div class="result-metric"><span>平均置信度</span><b>91.4%</b></div><div class="result-metric"><span>分析面积</span><b>86 km²</b></div><div class="result-metric"><span>证据切片</span><b>28</b></div></div>
+                <div class="pane-title"><h4>发现列表</h4><button class="ghost-btn" style="padding:5px 7px">筛选</button></div>
+                <div class="result-list"><div class="result-item"><b>高置信度目标 A <span>96%</span></b><p>多源影像一致，空间位置与历史知识记录匹配。</p></div><div class="result-item"><b>高置信度目标 B <span>91%</span></b><p>SAR 与光学结果交叉确认，建议写入知识库。</p></div><div class="result-item"><b>待复核目标 C <span style="color:var(--amber)">78%</span></b><p>存在云影干扰，已请求分析智能体二次判断。</p></div></div>
+                <div class="agent-log"><em>14:31:02</em> 检索智能体返回 3 景影像<br><em>14:31:18</em> cuGeo 完成裁剪与配准<br><em>14:32:06</em> 推理工具返回 12 个候选<br><em>14:32:11</em> 知识智能体正在融合证据</div>
+                <button class="primary-btn" style="width:100%;margin-top:11px" data-action="publish">写入 GKB 并生成报告</button>
+              </aside>
+            </div>
+          </div>
+
+          <div id="secondaryPanel" class="panel secondary-panel">
+            <div class="pane-title"><h4 id="secondaryTitle">数据与样本</h4><span id="secondaryHint">当前任务关联资源</span></div>
+            <div id="secondaryContent"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="modal-head"><h3>创建地理空间智能分析任务</h3><button id="closeModal">×</button></div>
+      <div class="modal-body">
+        <div class="steps"><div class="step active">01 任务定义</div><div class="step active">02 数据选择</div><div class="step">03 模型与工具</div><div class="step">04 输出配置</div></div>
+        <div class="form-grid">
+          <div class="field"><label>任务类型</label><select><option>多时相变化检测</option><option>目标检测与计数</option><option>灾害快速评估</option><option>语义相似影像检索</option><option>地表覆盖分类</option></select></div>
+          <div class="field"><label>监测区域</label><select><option>当前地图框选区域</option><option>导入 AOI 文件</option><option>行政区划选择</option><option>知识库已有区域</option></select></div>
+          <div class="field"><label>开始时间</label><input type="date" value="2026-11-01"></div>
+          <div class="field"><label>结束时间</label><input type="date" value="2026-12-01"></div>
+          <div class="field full"><label>智能分析方案</label><div class="model-options"><div class="model-option selected"><b>自动编排</b><span>由 GeoNeMo 智能体选择工具</span></div><div class="model-option"><b>快速预览</b><span>低分辨率快速分析</span></div><div class="model-option"><b>专家模式</b><span>手动配置模型与参数</span></div></div></div>
+        </div>
+      </div>
+      <div class="modal-foot"><button class="ghost-btn" id="cancelModal">取消</button><button class="primary-btn" id="submitTask">创建并运行</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"><div class="toast-icon">✓</div><div><b>任务已进入智能体队列</b><span>系统正在选择数据、技能与 GPU 工具</span></div></div>
+
+  <script>
+    const capabilityData = {
+      map: {desc:'面向影像、矢量、栅格、地形与知识发现的一体化空间工作台，支持 AOI 绘制、空间查询、量算、标注和成果制图。',tags:['cuGeo Geometry','cuGeo Raster','坐标转换','空间连接'],features:[['多源图层管理','统一叠加光学、SAR、DEM、气象、矢量及智能解译成果。','▦'],['AOI 与空间查询','绘制区域并进行相交、邻近、缓冲和范围检索。','◇'],['在线栅格处理','裁剪、重采样、波段运算、正射校正与格式转换。','▧'],['智能地图标注','智能体将发现、证据和置信度直接写入地图。','⌖'],['专题制图','自动生成色带、图例、比例尺与标准专题图。','▤'],['三维地形场景','融合 DEM、倾斜摄影与时序结果进行三维浏览。','△']]},
+      catalog:{desc:'统一管理卫星、航空、无人机、雷达、气象和行业数据，通过空间、时间、云量、分辨率及语义向量进行检索。',tags:['Sentinel Pack','STAC','Embedding Search','时空检索'],features:[['卫星影像检索','按区域、日期、云量和空间分辨率检索可用影像。','⌕'],['语义相似搜索','使用参考图块跨日期、跨场景查找相似地物。','◎'],['SAR 数据目录','管理极化方式、轨道、入射角及产品级别。','≋'],['无人机数据接入','接入正射影像、点云、视频和任务航线。','⌁'],['数据质量评估','自动检查云量、缺失、配准偏差和可用性。','✓'],['订阅与自动更新','对重点区域的新影像到达事件进行自动触发。','↻']]},
+      analysis:{desc:'将通用智能体与地理空间模型、GPU 工具和专业技能组合，实现从影像检索到目标识别、证据归档的完整闭环。',tags:['Clay Pack','Nemotron Pack','MCP Tools','GPU Jobs'],features:[['目标检测与计数','识别船舶、车辆、建筑、飞机等目标并统计数量。','⊙'],['地物分类','对土地覆盖、植被、水体、道路和建筑进行分类。','▦'],['实例与语义分割','提取对象轮廓、区域边界和像素级覆盖范围。','✣'],['视觉问答','用自然语言询问影像内容、关系和变化原因。','?'],['相似目标检索','以图搜图，跨多时相影像寻找相似目标切片。','⌕'],['模型评估与调优','管理样本、提示词、阈值及领域模型评估。','⚙']]},
+      change:{desc:'对跨时间、跨传感器影像进行配准、差异提取、对象级变化识别和变化归因，形成可追踪证据链。',tags:['多时相分析','变化矢量化','GKB Evidence','自动归因'],features:[['建筑变化检测','发现新增、拆除、扩建与施工状态变化。','▥'],['岸线与水体变化','量化岸线迁移、水域涨落和围填海变化。','≈'],['道路变化提取','识别新建道路、断点、拓宽及路网变化。','⌁'],['植被变化监测','分析砍伐、退化、恢复和季节性变化。','♧'],['违法用地巡查','将变化斑块与规划、审批和权属数据比对。','△'],['变化报告生成','自动汇总变化面积、类型、位置及影像证据。','▤']]},
+      disaster:{desc:'围绕灾前基线、灾中监测和灾后评估组织多智能体协作，为应急指挥提供快速、可解释的空间情报。',tags:['应急智能体','SAR 全天候','气象融合','快速制图'],features:[['森林火灾监测','检测热异常、烟羽、火线和过火面积。','♨'],['洪涝范围提取','融合 SAR 与光学影像提取淹没区和水深风险。','≈'],['地震损毁评估','识别建筑损毁、道路中断和临时安置点。','▥'],['滑坡风险识别','结合地形、降雨和地表变化识别隐患斜坡。','△'],['台风影响分析','研判风雨路径、沿海淹没和基础设施影响。','◉'],['应急态势报告','自动生成灾情简报、专题图和资源调度建议。','▤']]},
+      maritime:{desc:'基于 Maritime Pack、光学影像、SAR 与地理知识库，实现从船舶发现到港口态势和海上活动研判。',tags:['Maritime Pack','Vessel Detection','SAR Fusion','Port Monitoring'],features:[['船舶检测计数','对港区、航道和近海区域的船舶进行检测分类。','≈'],['相似船舶检索','从参考船舶切片检索多日期相似目标。','⌕'],['港口吞吐监测','统计泊位占用、堆场变化及船舶周转态势。','▦'],['暗船与异常活动','融合 AIS、SAR 和光学证据发现异常目标。','△'],['海岸带变化','监测侵蚀、养殖区、海冰和污染带变化。','◫'],['海事情报报告','生成目标清单、证据切片和活动趋势报告。','▤']]},
+      agriculture:{desc:'融合卫星指数、气象、地块和知识库，构建覆盖播种、长势、灾害、估产与收获的农业遥感服务。',tags:['Sentinel Pack','时序指数','地块知识库','农业智能体'],features:[['作物类型识别','识别主要作物类型并生成种植结构分布。','♧'],['长势与墒情监测','分析 NDVI、LAI、土壤水分及长势异常。','◉'],['病虫害风险发现','结合光谱异常、气象和历史知识识别风险区。','△'],['灾损面积评估','评估旱灾、洪涝、冰雹和倒伏影响范围。','◫'],['产量预测','融合时序遥感、气象与历史产量开展估产。','▥'],['地块档案与报告','为每个地块沉淀时序发现、证据和管理建议。','◎']]},
+      urban:{desc:'面向自然资源、规划、生态和基础设施监管，提供从数据巡查到智能发现、核查派单和成果归档的业务闭环。',tags:['建筑提取','用地监管','生态监测','空间叠加'],features:[['建筑物提取','提取建筑轮廓、高度和建设状态。','▥'],['土地利用分类','生成土地覆盖和规划用途分类成果。','▦'],['违建与占地发现','将新增斑块与审批和红线数据自动比对。','△'],['基础设施巡检','监测道路、桥梁、光伏、矿区和施工场地。','⌁'],['生态保护监测','分析保护地、人类活动和生态质量变化。','♧'],['城市扩张分析','量化建成区扩张、密度和发展方向。','◫']]},
+      radar:{desc:'依托 cuRF 和 cuGeo 组织雷达信号处理、SAR 成像、目标检测与场景仿真，支持全天候遥感应用开发。',tags:['cuRF','SAR Imaging','Doppler','Radar Simulation'],features:[['SAR 成像处理','完成脉冲压缩、距离-多普勒处理和成像。','≋'],['变化与形变监测','利用 SAR 时序分析地表变化与形变线索。','◫'],['雷达目标检测','进行海面、地面和空中目标的回波检测。','⊙'],['波束形成分析','配置阵列和波束形成算法分析方向性信号。','◉'],['雷达场景仿真','构建场景、波形和回波物理仿真任务。','◇'],['光学 SAR 融合','将全天候 SAR 证据与光学识别结果融合。','✣']]},
+      agents:{desc:'配置智能体定义、专业技能、MCP 工具、权限范围和协作关系，让多个智能体共同完成复杂遥感任务。',tags:['Agent Designs','Skills','MCP','NeMo Platform'],features:[['智能体模板','创建检索、观察、分析、融合和报告智能体。','◇'],['技能管理','管理经过审查的专业流程、提示和操作规范。','✣'],['MCP 工具中心','接入数据检索、GPU 分析和业务系统工具。','⌁'],['多智能体编排','配置任务分工、依赖、触发条件和协作规则。','◎'],['权限与作用域','限制智能体可访问的数据、工具和操作范围。','⊘'],['运行监控','查看调用链、工具任务、证据和异常状态。','◉']]},
+      knowledge:{desc:'将地图图层、地理媒体、嵌入向量、智能体发现和证据组织为可进行空间与时间检索的地理空间知识库。',tags:['GKB','空间检索','证据链','向量检索'],features:[['发现管理','保存每个智能体发现的对象、事件和结论。','◎'],['证据归档','关联原始影像、切片、模型输出和工具日志。','▧'],['时空关系网络','组织对象在不同时间、地点和任务间的关系。','⌁'],['向量语义检索','通过文本或参考图像检索相似发现与证据。','⌕'],['冲突与版本处理','比较多智能体结论、置信度和证据版本。','◫'],['知识订阅','当区域、对象或主题出现新发现时自动通知。','↻']]},
+      workflow:{desc:'将数据到达、预处理、模型调用、智能体研判、人工复核、知识写入和报告发布连接为可复用任务流。',tags:['Durable Jobs','事件触发','GPU 调度','自动化'],features:[['可视化流程编排','通过节点构建数据、工具、智能体和输出流程。','⌁'],['定时与事件触发','按周期、影像到达或知识变化自动启动任务。','↻'],['GPU 任务调度','管理准入控制、资源队列和 GPU 时间共享。','◉'],['人工复核节点','在关键环节加入标注、审批与专家复核。','✓'],['失败恢复与重试','保留运行状态并从中断节点恢复任务。','⟳'],['流程模板市场','沉淀灾害、农业、海事和变化检测模板。','▦']]},
+      reports:{desc:'将知识发现、影像证据、统计指标和地图成果自动编排为面向业务决策的标准化产品。',tags:['Agent Report','专题图','证据引用','自动发布'],features:[['智能专题报告','根据分析任务自动编写结论、摘要和建议。','▤'],['专题图集','批量生成标准地图、对比图和证据切片。','▦'],['应急快报','一键形成面向指挥部门的事件态势简报。','△'],['时间序列看板','将长期监测结果转为趋势图与周期报告。','◫'],['多格式导出','支持 PDF、Word、图片、GeoJSON 和数据包。','⇩'],['报告知识追溯','每条结论均可回溯至智能体、模型和原始证据。','◎']]}
+    };
+
+    const navItems = document.querySelectorAll('.nav-item');
+    const dashboard = document.getElementById('dashboard');
+    const genericView = document.getElementById('genericView');
+    const workspaceView = document.getElementById('workspaceView');
+    const pageTitle = document.getElementById('pageTitle');
+    const pageSub = document.getElementById('pageSub');
+    const featureGrid = document.getElementById('featureGrid');
+    let currentModule = 'analysis';
+    let currentFeature = null;
+    const defaultWorkspaceHTML = document.getElementById('workPanel').innerHTML;
+
+    function openPage(page, sourceButton) {
+      currentModule = page;
+      navItems.forEach(n => n.classList.toggle('active', n.dataset.page === page));
+      const button = sourceButton || document.querySelector(`[data-page="${page}"]`);
+      if (button) { pageTitle.textContent = button.dataset.title; pageSub.textContent = button.dataset.sub; }
+      workspaceView.classList.remove('active');
+      if (page === 'dashboard') { dashboard.classList.add('active'); genericView.classList.remove('active'); history.replaceState(null,'','#dashboard'); return; }
+      dashboard.classList.remove('active'); genericView.classList.add('active');
+      const data = capabilityData[page] || capabilityData.analysis;
+      document.getElementById('capTitle').textContent = button?.dataset.title || '能力中心';
+      document.getElementById('capDesc').textContent = data.desc;
+      document.getElementById('capTags').innerHTML = data.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+      featureGrid.innerHTML = data.features.map(([title, desc, icon], index) => `<article class="panel feature-card" role="button" tabindex="0" data-feature-index="${index}"><span class="arrow">↗</span><div class="feature-icon">${icon}</div><h4>${title}</h4><p>${desc}</p><footer><span class="ready">● GeoNeMo 可编排</span><span>打开工作台</span></footer></article>`).join('');
+      history.replaceState(null,'',`#${page}`);
+    }
+
+    const secondaryViews = {
+      data: {title:'数据与样本',hint:'当前任务关联资源',html:`<div class="secondary-grid"><div class="secondary-card"><b>输入影像集合</b><span>3 景 Sentinel-2、2 景 Sentinel-1，均已完成质量检查和空间配准。</span></div><div class="secondary-card"><b>标注与参考样本</b><span>1,248 个领域样本，最近一次审核为 2026-11-28。</span></div><div class="secondary-card"><b>辅助空间数据</b><span>DEM、行政区划、道路、水系和历史知识发现。</span></div><div class="secondary-card"><b>数据质量规则</b><span>云量 ≤ 15%，覆盖率 ≥ 95%，配准偏差 ≤ 1 像素。</span></div><div class="secondary-card"><b>时序影像</b><span>已建立过去 12 个月的月度观测序列。</span></div><div class="secondary-card"><b>上传与接入</b><span>支持 GeoTIFF、COG、GeoJSON、STAC 与对象存储。</span></div></div>`},
+      model:{title:'模型与工具',hint:'GeoNeMo Pack、MCP 和 GPU 工具',html:`<div class="secondary-grid"><div class="secondary-card"><b>领域识别模型</b><span>当前版本 v2.4，支持目标检测、分类与像素级分割。</span></div><div class="secondary-card"><b>cuGeo Raster</b><span>负责影像读取、裁剪、重采样、投影和 GPU 栅格处理。</span></div><div class="secondary-card"><b>cuGeo Geometry</b><span>负责空间相交、缓冲、连接与矢量结果处理。</span></div><div class="secondary-card"><b>GeoNeMo MCP</b><span>向智能体暴露数据检索、工具执行和知识库写入能力。</span></div><div class="secondary-card"><b>技能与提示模板</b><span>包含数据选择、结果复核、证据归档和报告生成技能。</span></div><div class="secondary-card"><b>推理参数</b><span>置信度 0.75，NMS 0.45，批处理大小由 GPU 队列自适应。</span></div></div>`},
+      history:{title:'运行记录',hint:'任务状态、耗时与产物',html:`<table class="record-table"><thead><tr><th>运行 ID</th><th>启动时间</th><th>数据</th><th>耗时</th><th>发现</th><th>状态</th></tr></thead><tbody><tr><td>RUN-1201-031</td><td>2026-12-01 14:30</td><td>S2 / S1</td><td>2m 18s</td><td>12</td><td class="status-ok">运行中</td></tr><tr><td>RUN-1130-284</td><td>2026-11-30 18:20</td><td>S2</td><td>1m 54s</td><td>9</td><td class="status-ok">已完成</td></tr><tr><td>RUN-1129-173</td><td>2026-11-29 09:12</td><td>S2 / DEM</td><td>2m 41s</td><td>16</td><td class="status-ok">已完成</td></tr><tr><td>RUN-1128-098</td><td>2026-11-28 16:45</td><td>GF-2</td><td>3m 06s</td><td>11</td><td>人工复核</td></tr></tbody></table>`},
+      evidence:{title:'知识与证据',hint:'GKB findings 与可追溯证据',html:`<div class="secondary-grid"><div class="secondary-card"><b>知识发现 12 条</b><span>每条发现包含空间范围、时间、类型、置信度与产生智能体。</span></div><div class="secondary-card"><b>影像证据 28 份</b><span>保存原始影像引用、目标切片、模型输出与可视化快照。</span></div><div class="secondary-card"><b>关联对象 7 个</b><span>与历史目标、业务台账和其他智能体发现建立关联。</span></div><div class="secondary-card"><b>冲突结论 1 条</b><span>光学与 SAR 判断存在差异，已进入专家复核队列。</span></div><div class="secondary-card"><b>证据版本</b><span>所有更新保留时间戳、智能体身份和来源工具版本。</span></div><div class="secondary-card"><b>知识订阅</b><span>区域内出现同类目标或显著变化时自动通知任务成员。</span></div></div>`},
+      permission:{title:'权限与发布',hint:'作用域、共享和成果服务',html:`<div class="secondary-grid"><div class="secondary-card"><b>任务访问范围</b><span>项目成员可查看，分析师可编辑，管理员可发布。</span></div><div class="secondary-card"><b>智能体作用域</b><span>仅允许访问当前项目数据、批准的 Packs 与 GKB 集合。</span></div><div class="secondary-card"><b>成果发布</b><span>可发布为地图服务、专题报告、数据包或业务 API。</span></div><div class="secondary-card"><b>外部共享</b><span>生成带有效期和水印的只读成果链接。</span></div><div class="secondary-card"><b>审计记录</b><span>保留数据访问、工具调用、人工修改和发布操作。</span></div><div class="secondary-card"><b>脱敏规则</b><span>按区域、分辨率和对象类别控制成果可见粒度。</span></div></div>`}
+    };
+
+    function mapPreview(labels='监测区域') {
+      return `<div class="preview-map"><span class="map-overlay-label" style="left:12px;top:12px">${labels}</span><span class="map-overlay-label" style="right:12px;top:12px">EPSG:4326 · 10m</span><span class="map-overlay-label" style="left:44%;top:48%;color:var(--green)">● 分析目标</span></div>`;
+    }
+
+    function chartSvg(color='var(--green)') {
+      return `<svg class="line-chart" viewBox="0 0 700 180" preserveAspectRatio="none"><g stroke="rgba(180,220,205,.09)" stroke-width="1"><path d="M0 30H700M0 75H700M0 120H700M0 165H700"/></g><path d="M0 142 C55 132 72 108 120 118 S205 93 245 102 S322 56 366 70 S445 43 490 59 S560 24 610 42 S670 21 700 29" fill="none" stroke="${color}" stroke-width="3"/><path d="M0 142 C55 132 72 108 120 118 S205 93 245 102 S322 56 366 70 S445 43 490 59 S560 24 610 42 S670 21 700 29 L700 180H0Z" fill="rgba(84,227,155,.08)"/></svg>`;
+    }
+
+    function renderCatalog(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>数据检索条件</h4><span>12,684 项</span></div><div class="module-section"><h5>空间范围</h5><select class="work-select"><option>当前地图范围</option><option>绘制 AOI</option><option>行政区划</option></select><button class="ghost-btn" style="width:100%">＋ 导入 GeoJSON</button></div><div class="module-section"><h5>观测时间</h5><div class="filter-row"><input class="work-input" type="date" value="2026-11-01"><input class="work-input" type="date" value="2026-12-01"></div></div><div class="module-section"><h5>传感器</h5><div class="chip-row"><button class="choice-chip active">Sentinel-2</button><button class="choice-chip">Sentinel-1</button><button class="choice-chip">高分</button><button class="choice-chip">Landsat</button><button class="choice-chip">商业星座</button></div></div><div class="module-section"><h5>产品条件</h5><label class="config-label">云量 ≤ 15%</label><input type="range" style="width:100%;accent-color:var(--green)"><label class="config-label" style="margin-top:10px">分辨率</label><select class="work-select"><option>优于 10 米</option><option>优于 1 米</option><option>不限</option></select></div><button class="primary-btn" style="width:100%">检索影像</button></aside><section class="panel module-pane"><div class="pane-title"><h4>${title}</h4><span>按匹配度排序</span></div><div class="catalog-list"><div class="catalog-item active"><div class="thumb"></div><div class="item-main"><b>Sentinel-2 L2A · T51RTP</b><p>2026-12-01 02:46 UTC · 覆盖率 98.6%</p><div class="item-tags"><span>10m</span><span>云量 3.2%</span><span>12 波段</span></div></div><div class="item-side">可用<br>742 MB</div></div><div class="catalog-item"><div class="thumb" style="filter:hue-rotate(38deg)"></div><div class="item-main"><b>Sentinel-1 GRD · IW</b><p>2026-11-30 21:18 UTC · VV/VH 降轨</p><div class="item-tags"><span>SAR</span><span>10m</span><span>已校正</span></div></div><div class="item-side">可用<br>1.2 GB</div></div><div class="catalog-item"><div class="thumb" style="filter:saturate(.5)"></div><div class="item-main"><b>高分二号 PMS</b><p>2026-11-29 04:12 UTC · 多光谱产品</p><div class="item-tags"><span>0.8m</span><span>云量 6.4%</span><span>正射</span></div></div><div class="item-side">授权<br>3.8 GB</div></div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>影像预览</h4><span>快速视图</span></div>${mapPreview('T51RTP · 2026-12-01')}<div class="module-section" style="margin-top:12px"><h5>产品信息</h5><div class="severity-list"><div class="severity-item"><i></i><b>有效覆盖</b><span>98.6%</span></div><div class="severity-item"><i></i><b>云量</b><span>3.2%</span></div><div class="severity-item"><i></i><b>太阳高度角</b><span>38.6°</span></div></div></div><button class="primary-btn" style="width:100%">添加到项目</button><button class="ghost-btn" style="width:100%;margin-top:7px">创建订阅</button></aside></div>`;
+    }
+
+    function renderMap(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>图层与资源</h4><span>8 图层</span></div><div class="source-item"><div class="source-icon">S2</div><div class="source-info"><b>Sentinel-2 真彩色</b><span>10m · 2026-12-01</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-icon">AI</div><div class="source-info"><b>智能解译结果</b><span>12 个目标</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-icon">AOI</div><div class="source-info"><b>项目业务边界</b><span>3 个区域</span></div><input class="source-check" type="checkbox" checked></div><div class="module-section" style="margin-top:14px"><h5>编辑工具</h5><div class="chip-row"><button class="choice-chip active">选择</button><button class="choice-chip">点</button><button class="choice-chip">线</button><button class="choice-chip">面</button><button class="choice-chip">分割</button><button class="choice-chip">合并</button></div></div><div class="module-section"><h5>空间分析</h5><button class="ghost-btn" style="width:100%;margin-bottom:6px">缓冲区分析</button><button class="ghost-btn" style="width:100%;margin-bottom:6px">空间相交</button><button class="ghost-btn" style="width:100%">栅格统计</button></div></aside><section class="panel module-pane">${mapPreview(title)}<div class="pipeline" style="margin-top:12px"><div class="pane-title"><h4>地图状态</h4><span>已自动保存</span></div><div class="pipeline-row"><div class="pipeline-node active"><b>数据坐标系</b><span>EPSG:4326</span></div><div class="pipeline-node"><b>显示比例尺</b><span>1 : 25,000</span></div><div class="pipeline-node"><b>选中对象</b><span>AOI-2026-031</span></div><div class="pipeline-node"><b>编辑状态</b><span>几何有效</span></div></div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>对象属性</h4><span>1 个选中</span></div><div class="module-section"><h5>基础信息</h5><input class="work-input" value="重点监测区 A"><select class="work-select"><option>变化监测区</option><option>灾害风险区</option><option>农业地块</option></select></div><div class="module-section"><h5>几何统计</h5><div class="result-summary"><div class="result-metric"><span>面积</span><b>86.4 km²</b></div><div class="result-metric"><span>周长</span><b>48.2 km</b></div></div></div><div class="module-section"><h5>关联任务</h5><div class="result-item"><b>月度变化检测 <span>运行中</span></b><p>最近运行于 2026-12-01 14:30</p></div></div><button class="primary-btn" style="width:100%">保存对象</button></aside></div>`;
+    }
+
+    function renderChange(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>时相与类型</h4><span>双时相</span></div><label class="config-label">基准影像</label><select class="work-select"><option>2026-11-01 · Sentinel-2</option></select><label class="config-label">对比影像</label><select class="work-select"><option>2026-12-01 · Sentinel-2</option></select><div class="module-section"><h5>变化类型</h5><div class="chip-row"><button class="choice-chip active">全部</button><button class="choice-chip">新增建筑</button><button class="choice-chip">水体</button><button class="choice-chip">植被</button><button class="choice-chip">道路</button></div></div><div class="module-section"><h5>过滤条件</h5><label class="config-label">最小斑块 100 m²</label><input type="range" style="width:100%;accent-color:var(--green)"><label class="config-label" style="margin-top:9px">置信度 ≥ 80%</label><input type="range" style="width:100%;accent-color:var(--green)"></div><button class="primary-btn" style="width:100%">重新计算变化</button></aside><section><div class="domain-stats"><div class="domain-stat"><span>变化斑块</span><b>326</b><em>↑ 12.6%</em></div><div class="domain-stat"><span>变化面积</span><b>18.4 km²</b><em>占区域 2.1%</em></div><div class="domain-stat"><span>新增建设</span><b>6.8 km²</b><em>主要类型</em></div><div class="domain-stat"><span>待复核</span><b>14</b><em>已派发</em></div></div><div class="panel split-view"><div class="split-scene"><label>基准 · 2026-11-01</label></div><div class="split-scene after"><label>对比 · 2026-12-01</label><i class="change-polygon" style="left:30%;top:35%;width:31%;height:27%"></i><i class="change-polygon" style="left:67%;top:62%;width:18%;height:15%"></i></div></div><div class="panel pipeline" style="margin-top:12px"><div class="pane-title"><h4>变化趋势</h4><span>最近 12 个月</span></div>${chartSvg()}</div></section><aside class="panel module-pane"><div class="pane-title"><h4>变化斑块</h4><span>326 条</span></div><div class="severity-list"><div class="severity-item warn"><i></i><b>新增建设用地</b><span>6.8 km²</span></div><div class="severity-item"><i></i><b>植被恢复</b><span>4.2 km²</span></div><div class="severity-item danger"><i></i><b>疑似违法占地</b><span>2.6 km²</span></div><div class="severity-item"><i></i><b>水体范围变化</b><span>1.8 km²</span></div></div><div class="module-section" style="margin-top:14px"><h5>当前斑块</h5><div class="result-item"><b>CHG-2026-0318 <span>92%</span></b><p>新增硬化地表，与规划审批数据未匹配。</p></div></div><button class="primary-btn" style="width:100%">创建核查任务</button></aside></div>`;
+    }
+
+    function renderDisaster(title) {
+      return `<div><div class="domain-stats"><div class="domain-stat"><span>事件等级</span><b style="color:var(--amber)">Ⅱ级</b><em>持续监测</em></div><div class="domain-stat"><span>影响范围</span><b>284 km²</b><em>3 个行政区</em></div><div class="domain-stat"><span>受影响人口</span><b>4.8万</b><em>模型估算</em></div><div class="domain-stat"><span>最新影像</span><b>6 min</b><em>SAR 已到达</em></div></div><div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>事件指挥台</h4><span>INC-1201</span></div><div class="module-section"><h5>${title}</h5><div class="severity-list"><div class="severity-item danger"><i></i><b>核心影响区</b><span>42 km²</span></div><div class="severity-item warn"><i></i><b>扩展风险区</b><span>118 km²</span></div><div class="severity-item"><i></i><b>安全区域</b><span>124 km²</span></div></div></div><div class="module-section"><h5>应急阶段</h5><div class="pipeline-node active"><b>灾情快速识别</b><span>已完成 · 14:26</span></div><div class="pipeline-node active" style="margin-top:7px"><b>损失评估</b><span>进行中 · 68%</span></div><div class="pipeline-node" style="margin-top:7px"><b>资源调度建议</b><span>等待输入</span></div></div><button class="primary-btn" style="width:100%">发布应急快报</button></aside><section class="panel module-pane">${mapPreview('灾害影响态势')}<div class="pipeline" style="margin-top:12px"><div class="pane-title"><h4>多源观测时间线</h4><span>自动更新</span></div><div class="pipeline-row"><div class="pipeline-node active"><b>气象预警</b><span>13:10</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node active"><b>光学发现</b><span>13:52</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node active"><b>SAR 确认</b><span>14:20</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node"><b>现场反馈</b><span>待接入</span></div></div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>影响对象</h4><span>自动关联</span></div><div class="severity-list"><div class="severity-item danger"><i></i><b>居民点</b><span>12 处</span></div><div class="severity-item warn"><i></i><b>道路中断</b><span>7 段</span></div><div class="severity-item warn"><i></i><b>电力设施</b><span>4 处</span></div><div class="severity-item"><i></i><b>应急避难点</b><span>9 处</span></div></div><div class="module-section" style="margin-top:14px"><h5>智能体研判</h5><div class="agent-log"><em>灾害观察智能体</em><br>影响范围仍在向东南扩展。SAR 证据显示两处道路可能中断，建议优先调度无人机核查。</div></div><button class="ghost-btn" style="width:100%">查看完整证据链</button></aside></div></div>`;
+    }
+
+    function renderMaritime(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>港区与船舶</h4><span>实时态势</span></div><select class="work-select"><option>长江口综合港区</option><option>舟山港区</option><option>珠江口港区</option></select><div class="module-section"><h5>目标筛选</h5><div class="chip-row"><button class="choice-chip active">全部</button><button class="choice-chip">货轮</button><button class="choice-chip">油轮</button><button class="choice-chip">渔船</button><button class="choice-chip">未知</button></div></div><div class="module-section"><h5>船舶清单</h5><div class="vessel-list"><div class="vessel-row"><div class="ship">≈</div><div><b>EVER GLORY</b><span>货轮 · 320m · 12.4kt</span></div><em>正常</em></div><div class="vessel-row"><div class="ship">≈</div><div><b>UNKNOWN-038</b><span>SAR 目标 · 无 AIS</span></div><em style="color:var(--amber)">关注</em></div><div class="vessel-row"><div class="ship">≈</div><div><b>OCEAN STAR</b><span>油轮 · 锚泊</span></div><em>正常</em></div></div></div></aside><section><div class="domain-stats"><div class="domain-stat"><span>在港船舶</span><b>146</b><em>↑ 8</em></div><div class="domain-stat"><span>今日进出港</span><b>38</b><em>正常</em></div><div class="domain-stat"><span>无 AIS 目标</span><b>4</b><em>需核查</em></div><div class="domain-stat"><span>泊位占用率</span><b>82%</b><em>较高</em></div></div><div class="panel module-pane">${mapPreview(title)}<div class="pipeline" style="margin-top:12px"><div class="pane-title"><h4>AIS 与遥感融合航迹</h4><span>过去 24 小时</span></div>${chartSvg('var(--cyan)')}</div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>目标详情</h4><span style="color:var(--amber)">异常目标</span></div><div class="result-summary"><div class="result-metric"><span>目标长度</span><b>86 m</b></div><div class="result-metric"><span>航速</span><b>8.2 kt</b></div><div class="result-metric"><span>SAR 置信度</span><b>94%</b></div><div class="result-metric"><span>AIS 状态</span><b>缺失</b></div></div><div class="module-section"><h5>多源证据</h5><div class="catalog-item" style="grid-template-columns:64px 1fr"><div class="thumb"></div><div class="item-main"><b>Sentinel-1 SAR</b><p>强回波目标，船艏方向 128°</p></div></div><div class="catalog-item" style="grid-template-columns:64px 1fr;margin-top:7px"><div class="thumb" style="filter:hue-rotate(40deg)"></div><div class="item-main"><b>光学相似目标</b><p>前一日同区域发现相似船型</p></div></div></div><button class="primary-btn" style="width:100%">创建持续跟踪</button></aside></div>`;
+    }
+
+    function renderAgriculture(title) {
+      return `<div><div class="domain-stats"><div class="domain-stat"><span>监测耕地</span><b>18.6万亩</b><em>326 个地块</em></div><div class="domain-stat"><span>平均 NDVI</span><b>0.72</b><em>↑ 8.2%</em></div><div class="domain-stat"><span>长势良好</span><b>78%</b><em>同比提升</em></div><div class="domain-stat"><span>风险地块</span><b>14</b><em>需巡查</em></div></div><div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>农情筛选</h4><span>冬小麦</span></div><select class="work-select"><option>示范农场 · 全部地块</option></select><div class="module-section"><h5>作物与生育期</h5><div class="chip-row"><button class="choice-chip active">冬小麦</button><button class="choice-chip">玉米</button><button class="choice-chip">水稻</button></div><select class="work-select" style="margin-top:8px"><option>拔节期</option><option>返青期</option><option>抽穗期</option></select></div><div class="module-section"><h5>指标图层</h5><div class="source-item"><div class="source-icon">N</div><div class="source-info"><b>NDVI 长势</b><span>2026-12-01</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-icon">W</div><div class="source-info"><b>土壤水分</b><span>逐日产品</span></div><input class="source-check" type="checkbox"></div><div class="source-item"><div class="source-icon">M</div><div class="source-info"><b>气象风险</b><span>未来 7 天</span></div><input class="source-check" type="checkbox" checked></div></div></aside><section><div class="panel module-pane"><div class="pane-title"><h4>${title}</h4><span>地块级监测</span></div><div class="field-grid"><div class="field-cell"><b>A-01</b><span>NDVI .78</span></div><div class="field-cell"><b>A-02</b><span>NDVI .74</span></div><div class="field-cell"><b>A-03</b><span>NDVI .53</span></div><div class="field-cell"><b>A-04</b><span>NDVI .81</span></div><div class="field-cell"><b>B-01</b><span>NDVI .69</span></div><div class="field-cell"><b>B-02</b><span>NDVI .76</span></div><div class="field-cell"><b>B-03</b><span>NDVI .58</span></div><div class="field-cell"><b>B-04</b><span>NDVI .73</span></div></div><div class="pipeline" style="margin-top:12px"><div class="pane-title"><h4>长势时间序列</h4><span>与五年均值对比</span></div>${chartSvg()}</div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>地块诊断</h4><span>A-03</span></div><div class="result-summary"><div class="result-metric"><span>面积</span><b>426 亩</b></div><div class="result-metric"><span>NDVI</span><b>.53</b></div><div class="result-metric"><span>墒情</span><b>偏低</b></div><div class="result-metric"><span>风险</span><b style="color:var(--amber)">中</b></div></div><div class="module-section"><h5>智能诊断</h5><div class="agent-log"><em>农业分析智能体</em><br>该地块长势低于同区域均值 16%，与土壤水分偏低高度相关。未来三日无有效降水，建议安排现场核查。</div></div><button class="primary-btn" style="width:100%">生成农情处方</button></aside></div></div>`;
+    }
+
+    function renderRadar(title) {
+      const cells = Array.from({length:160},()=>'<i></i>').join('');
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>雷达处理参数</h4><span>cuRF</span></div><div class="module-section"><h5>数据与模式</h5><select class="work-select"><option>Sentinel-1 IW GRD</option><option>机载 SAR 原始回波</option><option>仿真场景</option></select><select class="work-select"><option>VV / VH 双极化</option><option>HH / HV 双极化</option></select></div><div class="module-section"><h5>处理链</h5><div class="source-item"><div class="source-info"><b>轨道与辐射校正</b><span>已启用</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-info"><b>斑点噪声滤波</b><span>Refined Lee</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-info"><b>地形校正</b><span>Copernicus DEM</span></div><input class="source-check" type="checkbox" checked></div></div><div class="module-section"><h5>检测门限</h5><label class="config-label">CFAR Pfa 1e-6</label><input type="range" style="width:100%;accent-color:var(--green)"></div><button class="primary-btn" style="width:100%">运行 GPU 处理</button></aside><section><div class="domain-stats"><div class="domain-stat"><span>数据大小</span><b>4.8 GB</b><em>已加载 GPU</em></div><div class="domain-stat"><span>处理进度</span><b>72%</b><em>距离-多普勒</em></div><div class="domain-stat"><span>候选目标</span><b>38</b><em>CFAR 检测</em></div><div class="domain-stat"><span>预计完成</span><b>48s</b><em>CUDA 13</em></div></div><div class="panel module-pane"><div class="pane-title"><h4>${title} · 距离-多普勒图</h4><span>实时输出</span></div><div class="heatmap">${cells}</div><div class="pipeline" style="margin-top:12px"><div class="pipeline-row"><div class="pipeline-node active"><b>脉冲压缩</b><span>完成</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node active"><b>距离 FFT</b><span>完成</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node active"><b>多普勒处理</b><span>运行中</span></div><i class="pipeline-arrow">→</i><div class="pipeline-node"><b>CFAR 检测</b><span>等待</span></div></div></div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>雷达目标</h4><span>38 个</span></div><div class="severity-list"><div class="severity-item danger"><i></i><b>目标 R-018</b><span>SCR 18.4 dB</span></div><div class="severity-item warn"><i></i><b>目标 R-026</b><span>SCR 12.8 dB</span></div><div class="severity-item"><i></i><b>目标 R-031</b><span>SCR 9.6 dB</span></div></div><div class="module-section" style="margin-top:14px"><h5>信号摘要</h5>${chartSvg('var(--amber)')}</div><button class="ghost-btn" style="width:100%">打开雷达仿真器</button></aside></div>`;
+    }
+
+    function renderAgents(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>智能体定义</h4><button class="ghost-btn">＋ 新建</button></div><div class="vessel-list"><div class="vessel-row"><div class="ship">⌕</div><div><b>影像检索智能体</b><span>3 Skills · 5 Tools</span></div><em>启用</em></div><div class="vessel-row"><div class="ship">✣</div><div><b>目标观察智能体</b><span>4 Skills · 8 Tools</span></div><em>启用</em></div><div class="vessel-row"><div class="ship">◎</div><div><b>融合分析智能体</b><span>5 Skills · 6 Tools</span></div><em>启用</em></div><div class="vessel-row"><div class="ship">▤</div><div><b>报告生成智能体</b><span>2 Skills · 4 Tools</span></div><em>启用</em></div></div><div class="module-section" style="margin-top:14px"><h5>运行策略</h5><select class="work-select"><option>自动并行编排</option><option>顺序执行</option><option>人工批准关键节点</option></select></div></aside><section class="panel agent-canvas"><div class="canvas-top"><span class="canvas-badge">${title} · 编排画布</span><span class="canvas-badge">作用域：当前项目</span></div><div class="agent-node" style="left:5%;top:42%"><b>任务协调智能体</b><span>拆解目标并分配任务</span></div><div class="agent-node" style="left:30%;top:22%"><b>影像检索智能体</b><span>STAC / Sentinel Pack</span></div><div class="agent-node" style="left:30%;top:62%"><b>分析智能体</b><span>cuGeo / 领域模型</span></div><div class="agent-node" style="left:57%;top:42%"><b>知识融合智能体</b><span>验证并写入 GKB</span></div><div class="agent-node last" style="left:82%;top:42%"><b>报告智能体</b><span>生成结论与成果</span></div></section><aside class="panel module-pane"><div class="pane-title"><h4>智能体配置</h4><span>目标观察智能体</span></div><div class="module-section"><h5>指令与模型</h5><select class="work-select"><option>Nemotron 推理模型</option><option>外部通用模型</option></select><textarea class="work-input" style="height:88px;resize:none">识别指定区域中的目标，引用所有证据，并对低置信度结果请求复核。</textarea></div><div class="module-section"><h5>已授权技能</h5><div class="chip-row"><button class="choice-chip active">目标检测</button><button class="choice-chip active">证据验证</button><button class="choice-chip active">空间查询</button></div></div><div class="module-section"><h5>工具作用域</h5><div class="source-item"><div class="source-info"><b>GeoNeMo MCP</b><span>读取与运行</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-info"><b>GKB</b><span>写入发现</span></div><input class="source-check" type="checkbox" checked></div></div><button class="primary-btn" style="width:100%">保存智能体定义</button></aside></div>`;
+    }
+
+    function renderKnowledge(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>知识集合</h4><button class="ghost-btn">＋ 新建</button></div><input class="work-input" placeholder="搜索对象、区域或发现"><div class="severity-list"><div class="severity-item"><i></i><b>海事目标知识库</b><span>1,284</span></div><div class="severity-item"><i></i><b>城市变化发现</b><span>862</span></div><div class="severity-item warn"><i></i><b>灾害事件证据</b><span>346</span></div><div class="severity-item"><i></i><b>农业地块档案</b><span>4,821</span></div></div><div class="module-section" style="margin-top:14px"><h5>检索方式</h5><div class="chip-row"><button class="choice-chip active">空间</button><button class="choice-chip">时间</button><button class="choice-chip">语义</button><button class="choice-chip">关系</button></div></div></aside><section class="panel knowledge-graph"><div class="canvas-top"><span class="canvas-badge">${title} · 关系图谱</span><span class="canvas-badge">深度 2 · 18 个节点</span></div><i class="graph-line" style="left:50%;top:50%;width:180px;transform:rotate(-28deg)"></i><i class="graph-line" style="left:50%;top:50%;width:190px;transform:rotate(32deg)"></i><i class="graph-line" style="left:50%;top:50%;width:170px;transform:rotate(155deg)"></i><i class="graph-line" style="left:50%;top:50%;width:170px;transform:rotate(210deg)"></i><div class="graph-node main" style="left:50%;top:50%">港区异常目标</div><div class="graph-node sub" style="left:75%;top:27%">SAR 证据</div><div class="graph-node sub" style="left:78%;top:73%">AIS 缺失</div><div class="graph-node sub" style="left:26%;top:70%">历史目标</div><div class="graph-node sub" style="left:27%;top:29%">相似船舶</div></section><aside class="panel module-pane"><div class="pane-title"><h4>发现详情</h4><span>FND-2026-0842</span></div><div class="module-section"><h5>港区异常目标</h5><p style="color:var(--muted);font-size:8px;line-height:1.7">在重点港区外侧发现一艘无 AIS 信号船舶，SAR 与光学证据一致。</p></div><div class="result-summary"><div class="result-metric"><span>置信度</span><b>94%</b></div><div class="result-metric"><span>证据</span><b>6</b></div><div class="result-metric"><span>关联对象</span><b>4</b></div><div class="result-metric"><span>版本</span><b>v3</b></div></div><div class="module-section"><h5>证据链</h5><div class="result-item"><b>Sentinel-1 SAR <span>强证据</span></b><p>目标回波轮廓和航向已确认。</p></div><div class="result-item"><b>AIS 服务 <span style="color:var(--amber)">缺失</span></b><p>过去 6 小时未匹配到广播记录。</p></div></div><button class="primary-btn" style="width:100%">订阅此对象</button></aside></div>`;
+    }
+
+    function renderWorkflow(title) {
+      return `<div class="module-layout two"><aside class="panel module-pane"><div class="pane-title"><h4>节点库</h4><span>拖入画布</span></div><div class="module-section"><h5>触发器</h5><div class="source-item"><div class="source-icon">↻</div><div class="source-info"><b>新影像到达</b><span>STAC 订阅事件</span></div></div><div class="source-item"><div class="source-icon">◷</div><div class="source-info"><b>定时计划</b><span>Cron 触发</span></div></div></div><div class="module-section"><h5>智能体与工具</h5><div class="source-item"><div class="source-icon">◇</div><div class="source-info"><b>调用智能体</b><span>Agent Definition</span></div></div><div class="source-item"><div class="source-icon">GPU</div><div class="source-info"><b>GPU 工具任务</b><span>Durable Job</span></div></div><div class="source-item"><div class="source-icon">◎</div><div class="source-info"><b>写入 GKB</b><span>Finding + Evidence</span></div></div></div><div class="module-section"><h5>逻辑控制</h5><div class="chip-row"><button class="choice-chip">条件</button><button class="choice-chip">并行</button><button class="choice-chip">人工审批</button><button class="choice-chip">重试</button></div></div></aside><section><div class="panel workflow-canvas"><div class="flow-node trigger"><b>新影像到达</b><span>重点区域订阅</span></div><i class="flow-link"></i><div class="flow-node"><b>质量检查</b><span>云量与覆盖率</span></div><i class="flow-link"></i><div class="flow-node agent"><b>变化检测智能体</b><span>调用 cuGeo + 模型</span></div><i class="flow-link"></i><div class="flow-node"><b>置信度判断</b><span>阈值 ≥ 0.8</span></div><i class="flow-link"></i><div class="flow-node output"><b>写入 GKB</b><span>并生成报告</span></div></div><div class="panel pipeline" style="margin-top:12px"><div class="pane-title"><h4>${title} · 运行策略</h4><span>版本 v8</span></div><div class="domain-stats" style="margin:0"><div class="domain-stat"><span>近 30 天运行</span><b>186</b><em>成功率 98.4%</em></div><div class="domain-stat"><span>平均耗时</span><b>3m 12s</b><em>↓ 18s</em></div><div class="domain-stat"><span>GPU 时间</span><b>42.8h</b><em>共享池</em></div><div class="domain-stat"><span>等待审批</span><b>3</b><em>需处理</em></div></div></div></section></div>`;
+    }
+
+    function renderReports(title) {
+      return `<div class="module-layout report"><aside class="panel module-pane"><div class="pane-title"><h4>报告结构</h4><span>8 节</span></div><div class="report-outline"><button class="active">封面与摘要</button><button>1. 任务背景</button><button>2. 数据与方法</button><button>3. 遥感分析结果</button><button>4. 重点发现</button><button>5. 风险研判</button><button>6. 决策建议</button><button>附录与证据</button></div><div class="module-section" style="margin-top:14px"><h5>模板</h5><select class="work-select"><option>综合遥感专题报告</option><option>应急快报</option><option>月度监测简报</option></select></div><button class="ghost-btn" style="width:100%">＋ 添加章节</button></aside><section class="panel module-pane" style="background:#14221f;overflow:auto"><article class="document-page"><h1>${title}</h1><div class="doc-meta">项目：东亚综合监测区　|　生成时间：2026年12月1日　|　GeoNeMo 报告智能体</div><h2>执行摘要</h2><p>本报告基于多源卫星影像、业务空间数据和地理空间知识库，对目标区域开展自动化遥感分析。智能体共形成 12 条高置信度发现，并关联 28 份可追溯证据。</p><div class="doc-map"></div><h2>重点发现</h2><p>监测区域内出现三处显著变化，其中新增建设活动与历史规划数据存在差异；东南区域发现一处需要持续跟踪的异常目标。所有结论均已通过跨时相影像和空间关系进行验证。</p><h2>建议</h2><p>建议对中风险目标开展现场核查，并建立区域新影像到达自动触发机制。后续任务可由变化检测智能体、知识融合智能体和报告智能体持续协同执行。</p></article></section><aside class="panel module-pane"><div class="pane-title"><h4>内容与发布</h4><span>自动保存</span></div><div class="module-section"><h5>智能体生成</h5><button class="primary-btn" style="width:100%;margin-bottom:7px">✦ 重新生成本节</button><button class="ghost-btn" style="width:100%">检查事实与证据</button></div><div class="module-section"><h5>已引用成果</h5><div class="asset-card"><b>变化检测专题图</b><span>来自 RUN-1201-031</span></div><div class="asset-card"><b>目标证据切片 × 6</b><span>来自 GKB FND-0842</span></div><div class="asset-card"><b>统计图表 × 4</b><span>自动生成</span></div></div><div class="module-section"><h5>发布设置</h5><select class="work-select"><option>内部决策报告</option><option>公开简报</option><option>专家审阅稿</option></select><div class="chip-row"><button class="choice-chip active">PDF</button><button class="choice-chip">Word</button><button class="choice-chip">在线报告</button></div></div><button class="primary-btn" style="width:100%">预览并发布</button></aside></div>`;
+    }
+
+    function renderUrban(title) {
+      return `<div class="module-layout"><aside class="panel module-pane"><div class="pane-title"><h4>监管专题</h4><span>自然资源</span></div><select class="work-select"><option>城市开发边界监管</option><option>违法用地巡查</option><option>生态保护红线</option><option>矿山与施工监测</option></select><div class="module-section"><h5>叠加数据</h5><div class="source-item"><div class="source-info"><b>国土空间规划</b><span>2026 版</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-info"><b>审批项目库</b><span>实时同步</span></div><input class="source-check" type="checkbox" checked></div><div class="source-item"><div class="source-info"><b>生态红线</b><span>受控数据</span></div><input class="source-check" type="checkbox" checked></div></div><button class="primary-btn" style="width:100%">启动合规比对</button></aside><section><div class="domain-stats"><div class="domain-stat"><span>新增建设斑块</span><b>128</b><em>本月</em></div><div class="domain-stat"><span>疑似违规</span><b>14</b><em>待核查</em></div><div class="domain-stat"><span>涉及面积</span><b>2.6 km²</b><em>较上月下降</em></div><div class="domain-stat"><span>核查完成率</span><b>82%</b><em>正常</em></div></div><div class="panel module-pane">${mapPreview(title)}<div class="pipeline" style="margin-top:12px"><div class="pane-title"><h4>城市扩张趋势</h4><span>2022—2026</span></div>${chartSvg('var(--blue)')}</div></div></section><aside class="panel module-pane"><div class="pane-title"><h4>疑似问题清单</h4><span>14 条</span></div><div class="result-item"><b>URB-0318 <span style="color:var(--red)">高风险</span></b><p>新增建筑越过开发边界，未匹配审批记录。</p></div><div class="result-item"><b>URB-0304 <span style="color:var(--amber)">中风险</span></b><p>施工范围与审批红线偏差 18 米。</p></div><div class="result-item"><b>URB-0286 <span>低风险</span></b><p>疑似临时堆场，建议下期影像持续观察。</p></div><button class="primary-btn" style="width:100%;margin-top:13px">批量派发核查</button></aside></div>`;
+    }
+
+    function renderAnalysis(title) {
+      return defaultWorkspaceHTML;
+    }
+
+    function renderModuleWorkspace(module, title) {
+      const renderers = {map:renderMap,catalog:renderCatalog,change:renderChange,disaster:renderDisaster,maritime:renderMaritime,agriculture:renderAgriculture,urban:renderUrban,radar:renderRadar,agents:renderAgents,knowledge:renderKnowledge,workflow:renderWorkflow,reports:renderReports};
+      return (renderers[module] || renderAnalysis)(title);
+    }
+
+    const workspaceTabLabels = {
+      catalog:['检索目录','数据订单','数据服务','订阅记录','质量报告','授权许可'],
+      map:['地图编辑','图层资源','空间工具','编辑历史','对象关联','共享发布'],
+      change:['变化分析','时相数据','算法模型','运行记录','斑块证据','核查发布'],
+      disaster:['应急态势','观测数据','灾害模型','事件时间线','证据链','快报发布'],
+      maritime:['海事态势','影像与 AIS','检测模型','监测记录','目标证据','跟踪规则'],
+      agriculture:['农情监测','地块与影像','指标模型','生育期历史','诊断证据','处方发布'],
+      urban:['监管地图','规划与审批','识别模型','核查记录','问题证据','派单发布'],
+      radar:['雷达处理','回波数据','算法与参数','处理记录','目标证据','成果发布'],
+      agents:['编排画布','技能库','MCP 工具','运行历史','评估记录','权限范围'],
+      knowledge:['知识图谱','集合与模式','检索索引','版本历史','证据审计','访问控制'],
+      workflow:['流程设计','输入输出','节点与工具','运行历史','日志证据','部署发布'],
+      reports:['报告编辑器','数据引用','模板与智能体','版本历史','事实与证据','发布设置']
+    };
+
+    function openWorkspace(title, desc, module = currentModule) {
+      currentFeature = {title, desc, module};
+      dashboard.classList.remove('active');
+      genericView.classList.remove('active');
+      workspaceView.classList.add('active');
+      document.getElementById('workspaceTitle').textContent = title;
+      document.getElementById('workspaceDesc').textContent = desc;
+      document.getElementById('workspaceCrumb').textContent = `${document.querySelector(`[data-page="${module}"]`)?.dataset.title || '综合监测'} / ${title}`;
+      document.getElementById('workPanel').innerHTML = renderModuleWorkspace(module,title);
+      const canvasMode = document.getElementById('canvasMode');
+      const pipelineModel = document.getElementById('pipelineModel');
+      if(canvasMode) canvasMode.textContent = `推理结果 · ${title}`;
+      if(pipelineModel) pipelineModel.textContent = title.length > 8 ? title.slice(0,8) : title;
+      pageTitle.textContent = title;
+      pageSub.textContent = 'GeoNeMo 智能分析工作台';
+      const labels = workspaceTabLabels[module] || ['分析工作台','数据与样本','模型与工具','运行记录','知识与证据','权限与发布'];
+      document.querySelectorAll('.workspace-tab').forEach((tab,i)=>{tab.classList.toggle('active',i===0);tab.textContent=labels[i];});
+      document.getElementById('workPanel').style.display = 'block';
+      document.getElementById('secondaryPanel').classList.remove('active');
+      history.replaceState(null,'',`#${module}/${encodeURIComponent(title)}`);
+    }
+
+    function showSecondary(tabName) {
+      const view = secondaryViews[tabName];
+      document.getElementById('workPanel').style.display = tabName === 'work' ? 'block' : 'none';
+      document.getElementById('secondaryPanel').classList.toggle('active', tabName !== 'work');
+      if(view){ document.getElementById('secondaryTitle').textContent=view.title;document.getElementById('secondaryHint').textContent=view.hint;document.getElementById('secondaryContent').innerHTML=view.html; }
+    }
+
+    function showToast(title, detail) {
+      const toast = document.getElementById('toast');
+      toast.querySelector('b').textContent = title;
+      toast.querySelector('span').textContent = detail;
+      toast.classList.add('show');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(()=>toast.classList.remove('show'),3000);
+    }
+
+    navItems.forEach(button => button.addEventListener('click', () => openPage(button.dataset.page, button)));
+    document.querySelectorAll('[data-nav]').forEach(button => button.addEventListener('click', () => openPage(button.dataset.nav)));
+    featureGrid.addEventListener('click', e => { const card=e.target.closest('.feature-card');if(!card)return;const feature=capabilityData[currentModule].features[Number(card.dataset.featureIndex)];openWorkspace(feature[0],feature[1],currentModule); });
+    featureGrid.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){const card=e.target.closest('.feature-card');if(card){e.preventDefault();card.click();}} });
+    document.getElementById('backWorkspace').addEventListener('click',()=>openPage(currentFeature?.module || currentModule));
+    document.querySelectorAll('.workspace-tab').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('.workspace-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');showSecondary(tab.dataset.workTab);}));
+    document.getElementById('runWorkspace').addEventListener('click',()=>showToast('分析任务已启动',`${currentFeature?.title || '当前能力'}已进入 GeoNeMo 智能体与 GPU 工具队列`));
+    document.addEventListener('click',e=>{const chip=e.target.closest('.choice-chip');if(chip){const row=chip.parentElement;row.querySelectorAll('.choice-chip').forEach(c=>c.classList.remove('active'));chip.classList.add('active');}const button=e.target.closest('[data-action]');if(button){const action={save:['方案已保存','当前参数、数据和智能体流程已保存为可复用方案'],share:['共享链接已生成','已创建只读项目链接并应用当前权限范围'],publish:['成果发布任务已创建','发现将写入 GKB，并由报告智能体生成专题报告']}[button.dataset.action];if(action)showToast(action[0],action[1]);}});
+    document.getElementById('workPanel').addEventListener('click',e=>{const catalog=e.target.closest('.catalog-item');if(catalog){catalog.parentElement.querySelectorAll('.catalog-item').forEach(i=>i.classList.remove('active'));catalog.classList.add('active');}const outline=e.target.closest('.report-outline button');if(outline){outline.parentElement.querySelectorAll('button').forEach(i=>i.classList.remove('active'));outline.classList.add('active');}const button=e.target.closest('button');if(button&&!button.matches('[data-action]')&&!button.classList.contains('choice-chip'))showToast('操作已应用',`${button.textContent.trim()}已在当前${currentFeature?.title || '工作台'}中生效`);});
+
+    document.querySelectorAll('.task-row').forEach(row=>row.addEventListener('click',()=>{const title=row.querySelector('.task-info b').textContent;const desc=row.querySelector('.task-info span').textContent;openWorkspace(title,desc,'workflow');}));
+    document.querySelectorAll('.sensor').forEach(card=>card.addEventListener('click',()=>{const title=card.querySelector('b').textContent+' 数据源';const desc=card.querySelector('p').textContent.replace(/\n/g,' · ');openWorkspace(title,desc,'catalog');}));
+    document.querySelectorAll('.finding').forEach(item=>item.addEventListener('click',()=>{const title=item.querySelector('.finding-content b').textContent;const desc=item.querySelector('.finding-content p').textContent;openWorkspace(title,desc,'knowledge');}));
+    document.querySelectorAll('.marker').forEach(marker=>marker.addEventListener('click',()=>openWorkspace(marker.querySelector('.marker-label').textContent,'地图目标发现详情、证据与历史变化。','map')));
+    document.querySelectorAll('.map-tool').forEach((tool,index)=>tool.addEventListener('click',()=>showToast('地图工具已切换',['放大地图','缩小地图','定位到当前区域','绘制分析范围','空间量算'][index] || '地图操作')));
+    document.querySelectorAll('.map-pill').forEach(button => button.addEventListener('click', () => { if(button.id !== 'layerBtn'){document.querySelectorAll('.map-pill').forEach(b=>{if(b.id!=='layerBtn')b.classList.remove('active')});button.classList.add('active');} }));
+    document.querySelectorAll('.switch').forEach(button => button.addEventListener('click', () => button.classList.toggle('on')));
+    document.getElementById('layerBtn').addEventListener('click', () => document.getElementById('layerDrawer').classList.toggle('closed'));
+    document.getElementById('closeLayer').addEventListener('click', () => document.getElementById('layerDrawer').classList.add('closed'));
+
+    const modal = document.getElementById('taskModal');
+    document.querySelectorAll('.open-task').forEach(button => button.addEventListener('click', () => modal.classList.add('open')));
+    ['closeModal','cancelModal'].forEach(id => document.getElementById(id).addEventListener('click', () => modal.classList.remove('open')));
+    document.querySelectorAll('.model-option').forEach(option => option.addEventListener('click', () => { document.querySelectorAll('.model-option').forEach(o=>o.classList.remove('selected')); option.classList.add('selected'); }));
+    document.getElementById('submitTask').addEventListener('click', () => { modal.classList.remove('open'); showToast('任务已进入智能体队列','系统正在选择数据、技能与 GPU 工具'); });
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('open'); });
+
+    document.getElementById('globalSearch').addEventListener('keydown', e => { if(e.key==='Enter') showToast('已启动全局语义检索',`正在检索“${e.target.value || '全部资源'}”相关数据与知识发现`); });
+
+    const initialHash = location.hash.slice(1);
+    if(initialHash){const [module,...titleParts]=initialHash.split('/');const decodedTitle=titleParts.length?decodeURIComponent(titleParts.join('/')):'';if(module==='dashboard'){openPage('dashboard');}else if(capabilityData[module]){openPage(module);if(decodedTitle){const feature=capabilityData[module].features.find(item=>item[0]===decodedTitle) || [decodedTitle,capabilityData[module].desc];openWorkspace(feature[0],feature[1],module);}}}
+  </script>
+</body>
+</html>
