@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商业航天数据应用 · 三层商业化测算</title>
+<style>
+:root{--ink:#163b37;--muted:#587069;--bg:#f4f5ee;--paper:#fffefa;--line:#d5dcd2;--green:#1c725d;--blue:#39758b;--gold:#9a6a2d;--red:#9a503f;--soft:#e8efe2;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;--sans:"DM Sans","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 var(--sans)}button,input,select{font:inherit;color:inherit}button{cursor:pointer}a{color:#116b57;text-underline-offset:3px}h1,h2,h3,p{margin:0}.shell{max-width:1660px;margin:auto;padding:0 clamp(15px,3vw,52px)}.top{background:#173d38;color:#eef4e7}.head{height:58px;display:flex;align-items:center;gap:16px}.brand{font-size:17px;font-weight:700;letter-spacing:.03em}.tag{font-size:12px;color:#cfddd4;border-left:1px solid #59756d;padding-left:16px}.nav{margin-left:auto;display:flex;gap:5px}.nav button,.scenario button{border:0;border-radius:6px;background:transparent;padding:6px 11px}.nav button{color:#d9e4db}.nav button.on{background:#e6edd4;color:#26463c;font-weight:700}.hero{padding:28px 0 18px;display:flex;gap:28px;align-items:flex-end;justify-content:space-between}.hero h1{font-size:clamp(28px,3vw,46px);line-height:1.15;letter-spacing:-.04em}.hero p{color:var(--muted);max-width:720px;margin-top:8px}.scenario{display:flex;background:#e8ebe2;border-radius:8px;padding:3px;white-space:nowrap}.scenario button.on{background:white;box-shadow:0 1px 5px #18352a20;font-weight:700}.panel{background:var(--paper);border:1px solid var(--line);border-radius:13px}.summary{display:grid;grid-template-columns:1.1fr repeat(4,1fr);overflow:hidden}.summary>div{padding:15px 17px}.summary>div+div{border-left:1px solid var(--line)}.summary .label{font-size:11px;color:var(--muted)}.summary b{display:block;font:600 clamp(20px,2.1vw,32px)/1.35 var(--mono);letter-spacing:-.05em}.summary small{color:var(--muted)}.state{background:#edf2e7}.state b{font-family:var(--sans);font-size:20px;letter-spacing:0}.state p{font-size:12px;color:var(--muted);margin-top:3px}.bench{margin-top:12px;padding:12px 15px;border-left:4px solid var(--green);background:#eaf0e3}.bench b{color:#194f40}.bench details{margin-top:5px}.bench summary{cursor:pointer;font-size:12px}.bench p{color:var(--muted);margin-top:6px;max-width:1100px}.layout{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(315px,.9fr);gap:14px;margin-top:14px;align-items:start}.bar{padding:13px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.bar h2{font-size:18px}.bar small{color:var(--muted)}.layers{padding:13px}.layer{display:grid;grid-template-columns:176px 1fr;gap:12px;padding:12px;border-radius:10px}.layer+.layer{margin-top:8px}.layer.l1{background:#f4eee3}.layer.l2{background:#e9f0eb}.layer.l3{background:#e6eef1}.layerhead{padding:5px}.layerhead span{font:12px var(--mono);color:var(--muted)}.layerhead h3{font-size:19px;line-height:1.3;margin:3px 0}.layerhead p{font-size:12px;color:var(--muted)}.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.product{border:1px solid #cbd5c9;background:#fffefa;border-radius:8px;text-align:left;padding:9px 10px;min-height:70px}.product:hover,.product.on{border-color:var(--green);background:#f1f6e9}.product.on{box-shadow:inset 0 0 0 1px var(--green)}.product b{display:block;font-size:13px;line-height:1.35}.product small{display:block;color:var(--muted);margin-top:4px;font:11px var(--mono)}.detail{position:sticky;top:10px;padding:17px}.eyebrow{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.grade{border-radius:20px;background:#f0e6ce;color:#77531c;padding:1px 7px}.detail h2{font-size:25px;letter-spacing:-.03em;margin:4px 0}.detail .desc{color:#405a52}.money{background:#eaf1e1;border-radius:8px;padding:11px 13px;margin:12px 0}.money span{font-size:11px;color:var(--muted)}.money b{display:block;font:600 28px/1.4 var(--mono)}.money small{color:var(--muted)}dl{margin:12px 0}dt{font-size:11px;color:var(--muted);font-weight:700}dd{margin:2px 0 9px}.gate{border-top:1px solid var(--line);padding-top:9px;margin-top:9px}.gate h3{font-size:13px}.gate p{font-size:12px;color:#405a52;margin-top:3px}.refs{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:7px}.refs a{font-size:11px}.section{margin-top:14px}.section .body{padding:14px 16px}.matrix{width:100%;border-collapse:collapse;font-size:12px}.matrix th,.matrix td{padding:8px 10px;border-bottom:1px solid #e2e6dd;text-align:left;vertical-align:top}.matrix th{color:var(--muted);background:#f6f7f1}.matrix th:first-child,.matrix td:first-child{width:132px;font-weight:700}.matrix td.active{background:#edf4e8;color:#174c3c}.calcgrid{display:grid;grid-template-columns:1.45fr .8fr;gap:14px}.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.controls label{font-size:11px;color:var(--muted);font-weight:700}.controls select,.controls input{width:100%;margin-top:3px;background:white;border:1px solid #bdc9bd;border-radius:6px;padding:7px}.chart{display:grid;grid-template-columns:125px 1fr 80px;gap:10px;align-items:center;margin:10px 0}.chart span{font-size:12px;font-weight:700}.track{height:8px;background:#e5e9df;border-radius:5px;overflow:hidden}.track i{display:block;height:100%;background:var(--green)}.chart:nth-child(2) .track i{background:var(--blue)}.chart:nth-child(3) .track i{background:var(--gold)}.chart b{text-align:right;font:12px var(--mono)}.result{padding:14px}.resultgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.resultgrid div{background:#f1f3eb;border-radius:7px;padding:10px}.resultgrid span{font-size:10px;color:var(--muted)}.resultgrid b{display:block;font:600 20px var(--mono)}.result .main{grid-column:1/-1;background:#1e5749;color:white}.result .main span{color:#cfe0d8}.result .main b{font-size:29px}.formula{font:11px/1.7 var(--mono);background:#edf1e7;border-radius:7px;padding:9px;margin-top:10px}.warning{font-size:11px;color:#755024;margin-top:8px}.tablewrap{overflow:auto}.markettable{width:100%;border-collapse:collapse;font-size:12px;min-width:850px}.markettable th,.markettable td{padding:8px 10px;border-bottom:1px solid #e2e6dd;text-align:left}.markettable th{background:#f6f7f1;color:var(--muted);white-space:nowrap}.markettable .num{text-align:right;font-family:var(--mono)}.markettable button{border:0;background:none;color:#126a57;font-weight:700;text-align:left}.markettable tr.sel{background:#edf4e7}.sources{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.source{border:1px solid var(--line);border-radius:8px;padding:10px}.source b{display:block;font-size:12px}.source p{font-size:11px;color:var(--muted);margin:4px 0}.source a{font-size:11px}.foot{padding:18px 0 24px;color:var(--muted);font-size:11px}.hidden{display:none!important}
+.opportunity{overflow:hidden}.opportunity-intro{padding:14px 16px;color:var(--muted);max-width:980px}.opportunity-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px 14px}.opportunity-column{border-radius:10px;padding:12px}.opportunity-column.traditional{background:#f4eee3}.opportunity-column.near{background:#e9f0eb}.opportunity-column.future{background:#e6eef1}.opportunity-column header{min-height:74px}.opportunity-column header span{font:11px var(--mono);color:var(--muted)}.opportunity-column header h3{font-size:17px;margin:2px 0}.opportunity-column header p{font-size:12px;color:var(--muted)}.case-list{display:grid;gap:7px}.case{border:1px solid #cbd5c9;background:#fffefa;border-radius:8px;text-align:left;padding:10px;min-height:82px}.case:hover,.case.on{border-color:var(--green);background:#f1f6e9}.case.on{box-shadow:inset 0 0 0 1px var(--green)}.case b{display:block;font-size:13px}.case small{display:block;color:var(--muted);margin-top:4px;line-height:1.45}.case-detail{border-top:1px solid var(--line);padding:16px}.case-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.case-head h2{font-size:25px;letter-spacing:-.03em}.case-head p{color:var(--muted);max-width:760px}.state-tag{border-radius:20px;background:#eaf1e1;color:#275748;padding:3px 9px;white-space:nowrap;font-size:11px}.journey{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin:16px 0}.journey article{position:relative;background:#f3f5ef;border-radius:8px;padding:11px;min-height:112px}.journey article+article:before{content:'→';position:absolute;left:-17px;top:42px;color:#668078;font:18px var(--mono)}.journey span{font-size:10px;color:var(--muted);font-weight:700}.journey b{display:block;margin:2px 0;font-size:13px}.journey p{font-size:12px;color:#405a52}.case-bottom{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}.case-block{background:#edf1e7;border-radius:8px;padding:11px 13px}.case-block h3{font-size:12px;margin-bottom:4px}.case-block p{font-size:12px;color:#405a52}.product-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}.product-links button{border:1px solid #b9c8bd;background:#fffefa;border-radius:20px;padding:3px 8px;font-size:11px;color:#17634f}
+@media(max-width:1050px){.layout,.calcgrid{grid-template-columns:1fr}.detail{position:static}.products{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:repeat(2,1fr)}.summary>div+div{border-left:0;border-top:1px solid var(--line)}.sources{grid-template-columns:repeat(2,1fr)}.opportunity-grid{grid-template-columns:1fr}.opportunity-column{display:grid;grid-template-columns:180px 1fr;gap:12px}.opportunity-column header{min-height:0}.case-list{grid-template-columns:repeat(3,1fr)}.journey{grid-template-columns:repeat(2,1fr)}.journey article:nth-child(3):before{display:none}.case-bottom{grid-template-columns:1fr}}
+@media(max-width:650px){.shell{padding:0 10px}.head{height:52px}.tag{display:none}.nav button{padding:6px}.hero{display:block}.scenario{margin-top:13px;width:max-content}.summary{grid-template-columns:1fr 1fr}.summary>div{padding:11px}.layer{grid-template-columns:1fr}.products{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}.sources{grid-template-columns:1fr}.matrix{min-width:720px}.matrixwrap{overflow:auto}.chart{grid-template-columns:100px 1fr 68px}.opportunity-column{grid-template-columns:1fr}.case-list{grid-template-columns:1fr}.case-head{display:block}.state-tag{display:inline-block;margin-top:8px}.journey{grid-template-columns:1fr;gap:8px}.journey article+article:before{display:none}}
+</style>
+  <link rel="stylesheet" href="../ui.css">
+</head>
+<body>
+<header class="top"><div class="shell head"><div class="brand">商业航天数据应用</div><div class="tag">三层商业化测算</div><nav class="nav"><button class="on" data-jump="market">市场</button><button data-jump="opportunities">场景</button><button data-jump="maturity">成熟条件</button><button data-jump="company">公司测算</button><button data-jump="sources">依据</button></nav></div></header>
+<main class="shell">
+<section class="hero"><div><h1>数据、信息与应用的商业价值</h1><p>保守、基准、乐观分别对应当前兑现、标准化发展和平台化成熟。每条产品线独立定义买方、产品、收费方式与成熟条件。市场成熟度决定市场大小，公司执行力决定能够取得多少收入。</p></div><div class="scenario" id="scenario"></div></section>
+<section class="panel summary" id="summary"></section>
+<section class="bench"><div><b>当前国内市场锚点：</b>2024年卫星遥感下游产品与应用服务约177亿元，其中数据产品33亿元、专题产品68亿元、软件产品51亿元、集成服务25亿元。</div><details><summary>这组数字怎样使用</summary><p>177亿元作为当前市场总量参照。19条产品线的当前值是对四类市场的结构化分配，属于模型假设。基准和乐观状态根据新产品、新买方、新计价方式和成熟条件逐项推演，并非统一乘数。公司收入另按执行能力计算。</p></details></section>
+
+<section class="layout" id="market"><div class="panel"><div class="bar"><h2>三层产品与市场</h2><small>点击产品查看独立核算</small></div><div class="layers" id="layers"></div></div><aside class="panel detail" id="detail"></aside></section>
+
+<section class="panel section opportunity" id="opportunities"><div class="bar"><h2>场景机会图谱</h2><small>案例解释市场增量，不与产品线重复加总</small></div><p class="opportunity-intro">从现有预算的系统化改造，到今天可产品化的新需求，再到智能化与高频观测成熟后的新市场。点击案例查看数据如何转化为行动、收入以及它在三层商业模型中的归属。</p><div class="opportunity-grid" id="opportunityGrid"></div><div class="case-detail" id="caseDetail" aria-live="polite"></div></section>
+
+<section class="panel section" id="maturity"><div class="bar"><h2>横向成熟条件</h2><small>当前高亮所选市场状态</small></div><div class="body matrixwrap"><table class="matrix" id="matrix"></table></div></section>
+
+<section class="section calcgrid" id="company"><div class="panel"><div class="bar"><h2>公司可获取收入测算</h2><small>市场成熟度与公司执行力分开</small></div><div class="body"><div class="controls"><label>市场成熟状态<select id="marketState"></select></label><label>公司执行状态<select id="execution"></select></label><label>年固定经营费用假设（亿元）<input id="opex" type="number" min="0" step="0.1"></label></div><div id="layerbars"></div><div class="formula" id="formula"></div><p class="warning">海外机会采用逐层合同与渠道情景，并根据市场成熟状态调整可达性，不直接把全球市场乘比例。海外收入需按目标国家、客户、数据区域与合规路径进一步核实。固定费用不含卫星折旧、融资、税费和一次性项目成本。</p></div></div><aside class="panel result" id="result"></aside></section>
+
+<section class="panel section"><div class="bar"><h2>19条产品线市场账</h2><small>单位：亿元/年</small></div><div class="tablewrap"><table class="markettable"><thead><tr><th>层级</th><th>产品线</th><th class="num">保守 · 当前兑现</th><th class="num">基准 · 标准化发展</th><th class="num">乐观 · 平台化成熟</th><th>证据</th><th>海外路径</th></tr></thead><tbody id="marketRows"></tbody></table></div></section>
+
+<section class="panel section" id="sources"><div class="bar"><h2>市场依据与可比模式</h2><small>实际数据与模型假设分开</small></div><div class="body sources" id="sourceCards"></div></section>
+<footer class="foot">本页面是商业情景模型，不是审计预测、投资建议或法律意见。当前市场锚点、公司案例和公开计价来自所列资料；产品线分配、成熟状态规模、公司份额、海外机会及固定费用均为可调整假设。</footer>
+</main>
+<script>
+const sources={
+ china:{name:'中国卫星遥感产业蓝皮书简编',note:'2024年下游产品及应用服务177亿元：数据33、专题68、软件51、集成25。',url:'https://www.futurephecda.com/news/65778',kind:'市场锚点'},
+ cg:{name:'长光卫星招股申报稿',note:'2021年遥感数据产品1.41亿元、空间信息综合应用服务4067万元，披露合同数量与结构。',url:'https://static.sse.com.cn/stock/disclosure/announcement/c/202212/001358_20221223_A0CN.pdf',kind:'国内企业案例'},
+ euspa:{name:'EUSPA EO市场报告',note:'2026版预计全球EO收入2034年约80亿欧元；2024年农业、能源与原材料、气候环境与生物多样性是主要收入行业。',url:'https://www.euspa.europa.eu/market-report',kind:'全球市场'},
+ planet:{name:'Planet FY2026业绩',note:'年度收入3.077亿美元，98%的年度合同价值为经常性，全年毛利率56%。',url:'https://investors.planet.com/financials/quarterly-results/default.aspx',kind:'数据订阅案例'},
+ blacksky:{name:'BlackSky FY2025业绩',note:'年度收入1.066亿美元，积压订单3.45亿美元，成本占收入33%，国际订阅是增长来源之一。',url:'https://ir.blacksky.com/financials/quarterly-results/default.aspx',kind:'实时情报案例'},
+ supermap:{name:'超图软件2025年报',note:'GIS软件收入约14.93亿元，覆盖许可、云服务、行业应用和项目交付。',url:'https://static.cninfo.com.cn/finalpage/2026-04-17/1225110824.PDF',kind:'应用软件案例'},
+ mapbox:{name:'Mapbox公开计价',note:'移动SDK按MAU、Web地图按加载量计价，说明嵌入式地理服务可按使用规模收费。',url:'https://www.mapbox.com/pricing',kind:'SDK计价'},
+ gee:{name:'Google Earth Engine商业计价',note:'商业用户按计划、算力和资源使用付费，EECU小时具有阶梯价格。',url:'https://cloud.google.com/earth-engine/pricing',kind:'计算平台计价'},
+ arcgis:{name:'ArcGIS Online许可模式',note:'按年度用户类型许可，并用credits计量存储、分析和高级内容使用。',url:'https://www.esri.com/en-us/arcgis/products/arcgis-online/buy',kind:'SaaS计价'},
+ cross:{name:'数据跨境流动规定',note:'一般数据跨境获得便利，但重要数据、个人信息及行业规则仍需逐项判断。',url:'https://www.cac.gov.cn/2024-03/22/c_1712776612187994.htm',kind:'出海约束'}
+};
+const layerMeta=[
+ {id:0,code:'L1',name:'数据服务层',desc:'出售可合法使用、可直接生产或分析的观测数据。',market:[33,48,75],margin:[.45,.55,.60],cls:'l1'},
+ {id:1,code:'L2',name:'信息与情报层',desc:'出售从多源数据中提取、验证和组织后的信息。',market:[68,105,200],margin:[.42,.60,.68],cls:'l2'},
+ {id:2,code:'L3',name:'应用服务层',desc:'出售用户持续使用的工具、系统、平台和开发能力。',market:[76,162,375],margin:[.50,.65,.75],cls:'l3'}
+];
+const products=[
+ {id:'archive',l:0,n:'历史数据许可',d:'存档光学、SAR、红外、高光谱和多期影像的项目或区域许可。',u:'景、平方公里、区域包、项目许可',m:[8,9,10],g:'A',src:['china','cg','planet'],intl:'境外区域影像可直接销售；中国境内及敏感区域需逐项审查。',gate:['已有可销售存档和明确许可，按项目采购。','目录、质量和许可标准化，形成框架采购与区域订阅。','权利机器可读，长尾客户可自动检索、购买和结算。']},
+ {id:'tasking',l:0,n:'定制拍摄与优先任务',d:'指定区域、时间窗、载荷条件、优先级和交期的新拍服务。',u:'任务、平方公里、保底面积、优先等级',m:[9,12,16],g:'A',src:['cg','planet','blacksky'],intl:'境外目标区域具有需求，但受出口管制、客户身份和用途影响。',gate:['由专业客户逐单下达任务并人工确认。','产能、排程、SLA和优先级形成标准套餐。','平台按事件和业务价值自动购买观测能力。']},
+ {id:'dataapi',l:0,n:'数据订阅与API',d:'固定区域周期更新、目录检索、预览、切片、原图与新增影像推送。',u:'区域/月、调用、流量、成功取用、包年',m:[4,8,18],g:'B',src:['planet','gee'],intl:'API可通过境外节点或本地部署提供，数据区域和授权需分离。',gate:['少量大客户以接口获得目录或影像。','稳定更新、服务等级和按量计价被企业采用。','开发者与Agent高频调用，形成平台化数据消费。']},
+ {id:'processing',l:0,n:'标准加工与衍生数据',d:'正射、融合、镶嵌、DEM、增强、时序数据集和分析就绪数据。',u:'平方公里、批次、数据集',m:[6,8,12],g:'A',src:['china','cg'],intl:'标准加工可使用境外或开放数据在当地完成，出海难度低于原始数据。',gate:['按项目人工编排处理流程。','按数据类型形成稳定模板、质量等级和交期。','按需即时生成，结果可被机器和工作流直接消费。']},
+ {id:'aggregate',l:0,n:'多源数据聚合',d:'组合自有光学与第三方SAR、航空、无人机、气象和业务数据。',u:'数据包、区域订阅、净服务费',m:[4,6,10],g:'B',src:['euspa','arcgis'],intl:'可采用当地数据供应商与开放数据，重点管理转授权和收入确认。',gate:['为单一项目临时采购第三方数据。','形成供应商目录、统一许可和多源产品包。','跨平台自动寻源、比价、采购和结算。']},
+ {id:'dataspace',l:0,n:'专属数据空间与安全分发',d:'私有目录、存储、访问控制、审计、版本和订阅分发。',u:'建设费、存储量、账号、年度服务费',m:[2,5,9],g:'B',src:['arcgis','gee'],intl:'当地部署和数据不出域是政府及关键行业的主要路径。',gate:['作为项目交付的附属能力。','成为独立年度服务，支持多项目和多角色。','形成跨组织可信数据空间与自动授权网络。']},
+
+ {id:'analysis',l:1,n:'定制解译与专题分析',d:'为明确项目组合数据、算法、专家复核、矢量和报告。',u:'项目、专题、分析任务',m:[18,20,25],g:'A',src:['china','cg'],intl:'以当地数据和行业伙伴交付可降低原始数据跨境难度。',gate:['政府与专业单位按项目采购。','流程、指标和验收逐步模板化。','复杂需求由Agent编排，专家只处理异常和责任节点。']},
+ {id:'monitor',l:1,n:'持续监测订阅',d:'针对农林、水务、交通、能源、保险和资产提供周期变化与告警。',u:'资产数、面积、频次、区域/年',m:[16,25,48],g:'A',src:['cg','euspa','planet'],intl:'农业、环境、能源和基础设施适合通过区域伙伴销售。',gate:['以年度项目完成固定期次监测。','客户按资产或区域订阅，结果进入巡检流程。','大量资产持续自动监测，按有效事件和业务价值收费。']},
+ {id:'event',l:1,n:'事件与应急情报',d:'洪水、火灾、地震、事故和热点事件的快速观测、影响范围与清单。',u:'事件、响应等级、保障包',m:[7,10,20],g:'B',src:['blacksky','euspa'],intl:'灾害和人道场景具有全球需求，但部分实时情报具有双用途限制。',gate:['事件发生后按需组织数据和报告。','预置区域、算法和响应SLA，形成年度保障。','全天候事件发现、自动任务规划和实时情报流。']},
+ {id:'infoapi',l:1,n:'标准信息产品与API',d:'对象、变化、指标、风险评分和行业字段的机器可读产品。',u:'对象、平方公里、调用、包年',m:[11,20,42],g:'B',src:['euspa','gee','arcgis'],intl:'使用当地数据生成标准信息API，是较可行的软件化出海路径。',gate:['矢量和指标主要作为项目成果。','字段、精度、版本和SLA标准化，可按API购买。','信息成为企业软件和Agent的基础数据源。']},
+ {id:'industry',l:1,n:'行业情报与决策产品',d:'供应链、商品库存、ESG、气候风险、选址和产业活动等持续指标。',u:'机构订阅、席位、专题库',m:[10,15,30],g:'B',src:['euspa','planet'],intl:'全球企业和金融客户具有需求，需解决方法透明度与责任边界。',gate:['少量机构购买专题研究。','形成可复核的时序数据库和年度订阅。','与交易、风控和经营系统联动，形成高频决策服务。']},
+ {id:'agent',l:1,n:'Agent工作流与能力服务',d:'自然语言需求到数据寻源、算法规划、执行、复核和交付。',u:'流程建设、调用、任务、年度运维',m:[6,15,35],g:'C',src:['gee','arcgis'],intl:'软件和工作流可出海，底层数据可替换为当地或开放数据。',gate:['Agent只辅助专业人员编排单个任务。','预置行业Agent可稳定复用并按任务计费。','用户自行创建Agent，能力市场按调用和交易分成。']},
+
+ {id:'desktop',l:2,n:'专业PC客户端',d:'面向大影像、本地缓存、离线处理、专业GIS和高性能分析。',u:'席位、模块、年度许可',m:[15,20,25],g:'A',src:['supermap','arcgis'],intl:'软件可通过本地数据和离线部署进入专业市场，需建立渠道和本地支持。',gate:['以永久许可和项目定制为主。','模块化订阅、云地协同和行业插件形成。','AI助手与本地算力深度融合，专业工作流高度自动化。']},
+ {id:'web',l:2,n:'Web遥感工作台',d:'在线找图、处理、分析、Agent编排、协同、发布和交付。',u:'机构订阅、席位、算力、存储',m:[12,23,50],g:'B',src:['gee','arcgis'],intl:'可采用当地云和BYOD模式，软件出海难度低于数据直接出海。',gate:['作为项目门户或演示系统。','多租户SaaS、账号和用量计费得到采用。','成为行业通用遥感操作系统和Agent运行环境。']},
+ {id:'vertical',l:2,n:'行业数字地球应用',d:'文旅、园区、农业、水务、交通、能源等场景化业务系统。',u:'建设费、区域许可、年度数据与运营服务',m:[24,50,110],g:'A',src:['supermap','cg','euspa'],intl:'需通过当地集成商、白标和私有化部署进入，行业本地化成本较高。',gate:['按客户建设独立系统。','组件和行业模板复用，年度数据服务成为合同主体。','用户自然语言配置应用，跨行业模板形成规模化市场。']},
+ {id:'mobileb',l:2,n:'B端移动巡检与协同',d:'任务派发、离线地图、现场核查、证据回传和跨端闭环。',u:'机构、账号、设备、年度订阅',m:[7,15,32],g:'B',src:['arcgis','mapbox'],intl:'通过当地行业软件伙伴嵌入，按账号或设备许可。',gate:['作为项目系统的移动附件。','形成标准移动工作流和账号订阅。','遥感告警自动生成现场任务，并按闭环效率持续付费。']},
+ {id:'mobilec',l:2,n:'C端地球与空间内容应用',d:'户外、旅行、教育、地点关注、历史影像、创作和个性化地球。',u:'会员、增值包、内容、广告、交易分成',m:[3,14,58],g:'C',src:['mapbox','euspa'],intl:'全球分发潜力大，但需本地地图、隐私、内容与应用商店合规。',gate:['专业爱好者和单次内容购买。','在户外、教育或旅行中形成明确高频用途与会员。','用户创建自己的地球应用，形成内容和服务交易网络。']},
+ {id:'sdk',l:2,n:'SDK与嵌入式开发平台',d:'数字地球、图层、影像对比、信息查询、Agent和业务组件。',u:'MAU、加载量、调用、开发者套餐',m:[5,18,48],g:'B',src:['mapbox','arcgis'],intl:'最适合全球化的产品之一，可采用本地数据源与境外节点。',gate:['为少数合作项目提供接口。','形成公开文档、套餐和按量计价。','开发者生态和应用市场带来网络效应与收入分成。']},
+ {id:'private',l:2,n:'私有化平台与集成',d:'安全环境、专属数据、模型、工作流、硬件和长期运维。',u:'建设费、许可、年度运维',m:[10,22,52],g:'A',src:['supermap','arcgis','cg'],intl:'主权数据和关键行业通常需要当地部署、合资或可信伙伴。',gate:['高度定制的一次性系统。','平台底座标准化，实施和运维可预测。','多区域产品内核统一，伙伴完成大部分本地交付。']}
+];
+const opportunityGroups=[
+ {id:'traditional',code:'01',name:'传统场景系统化改造',desc:'把人工、项目制和碎片化交付改造成持续服务。'},
+ {id:'near',code:'02',name:'今天可做的新应用',desc:'技术已具备，等待产品、渠道和付费模式形成。'},
+ {id:'future',code:'03',name:'能力成熟后的潜在市场',desc:'高频观测、多模态与Agent共同创造新的消费方式。'}
+];
+const opportunities=[
+ {id:'water-loop',group:'traditional',name:'水务治理闭环',buyer:'水务部门、流域与园区运营方',state:0,summary:'把一次性变化报告升级为持续发现、派单、核查和回写。',flow:['光学／SAR、水位站与管理边界','水面、岸线、扰动和异常趋势','自动生成巡查清单并接收现场回传','辖区订阅＋对象数量＋更新频次'],value:'同一对象形成连续档案，遥感结果直接进入巡查流程，项目收入逐步转为年度订阅。',account:'最终合同按持续监测或行业应用计一次，数据和算法是内部成本与能力支持。',products:['monitor','infoapi','vertical','mobileb']},
+ {id:'insurance-loop',group:'traditional',name:'灾害保险协同',buyer:'财险、再保险与灾害服务机构',state:0,summary:'事件触发后自动选源、判读、关联保单并生成查勘优先级。',flow:['灾前后SAR／光学与授权保单位置','积水范围、暴露资产与置信等级','调度查勘资源并持续更新事件状态','年度保障包＋事件响应包'],value:'缩短首次可用信息时间，把有限查勘力量优先投向高风险对象。',account:'事件情报与保险工作流组成一笔服务合同，避免分别计算影像、解译和应用收入。',products:['event','analysis','vertical','private']},
+ {id:'asset-loop',group:'traditional',name:'基础设施资产管理',buyer:'交通、能源、园区与资产运营企业',state:0,summary:'把周期普查改造成卫星、无人机、现场数据共同维护的资产版本库。',flow:['卫星、无人机、工程台账与现场证据','新增、拆除、施工进度和异常对象','更新资产底账并派发复核或养护任务','资产规模＋更新频次＋账号订阅'],value:'减少全量外业，把人员集中在系统发现的变化和疑点上。',account:'基准收入归入持续监测、行业数字地球和移动协同，底层多源数据不重复计入。',products:['aggregate','monitor','vertical','mobileb']},
+ {id:'roof-energy',group:'near',name:'屋顶能源机会雷达',buyer:'分布式能源平台、安装商与园区',state:1,summary:'在销售和勘察前生成建筑级机会清单，而不是等待客户主动上门。',flow:['影像、高程、气象、建筑与用能资料','可用屋面、遮挡、容量区间和置信度','生成获客名单并安排现场勘察','有效地址调用＋区域包＋转化分成'],value:'遥感从工程资料变成获客工具，价值由减少无效上门和提高转化率衡量。',account:'主要进入标准信息API、行业情报、SDK和Web工作台的基准市场。',products:['infoapi','industry','sdk','web']},
+ {id:'space-copilot',group:'near',name:'企业空间经营副驾驶',buyer:'供应链、零售、地产、物流与金融企业',state:1,summary:'围绕企业资产和经营目标持续寻找空间变化、风险与机会。',flow:['企业资产清单、业务指标与多源空间数据','施工、产地、客流代理、竞争与风险事件','Agent解释证据并触发选址、核查或风控动作','机构订阅＋对象量＋Agent任务'],value:'用户购买的是持续判断和业务动作，不再单独采购一份遥感报告。',account:'以行业情报和Agent服务为核心，数据API与应用工作台按同一合同拆分收入归属。',products:['industry','agent','infoapi','web']},
+ {id:'place-memory',group:'near',name:'个人地点变化档案',buyer:'房产持有人、家庭、旅行者与内容消费者',state:1,summary:'关注住宅、家乡或旅行地，持续接收真实影像与变化故事。',flow:['地址、时间偏好、历史影像与公共空间资料','周边建设、绿地、水体和地点故事','浏览对比、保存档案、生成作品并分享','会员＋地点包＋内容增值'],value:'把专业影像转化为普通人能够理解和持续关注的个人空间内容。',account:'归入C端地球应用和历史数据许可，机构已购买的内容不再计算个人收入。',products:['archive','mobilec','sdk']},
+ {id:'earth-subscription',group:'future',name:'地球状态订阅',buyer:'政府、企业、研究机构与个人',state:2,summary:'用户订阅“状态和事件”，系统自行决定何时观测、怎样分析。',flow:['高频多载荷观测、开放数据与业务对象','对象状态、变化事件、趋势和不确定性','按规则通知、调用系统或自动采购新观测','状态订阅＋有效事件＋业务效果'],value:'交易单位从影像和报告变成可验证的地球状态，显著扩大机器消费需求。',account:'平台化市场主要归入数据API、持续监测、信息API和Agent能力。',products:['dataapi','monitor','infoapi','agent']},
+ {id:'programmable-earth',group:'future',name:'可编程个人地球',buyer:'行业用户、开发者、教师、创作者与消费者',state:2,summary:'用户用自然语言创建自己的地球应用、规则、Agent和移动体验。',flow:['授权数据、组件、算法、知识与用户指令','自动生成图层、指标、界面和触发规则','发布Web／移动应用并持续迭代','订阅＋调用＋模板交易＋收入分成'],value:'平台从交付固定应用转为让用户自己创造应用，形成开发者和内容网络效应。',account:'归入Web工作台、C端应用、SDK和Agent服务，模板交易只记录平台取得的净收入。',products:['agent','web','mobilec','sdk']},
+ {id:'global-discovery',group:'future',name:'全球机会发现网络',buyer:'产业研究、贸易、能源、金融与保险机构',state:2,summary:'持续发现港口、工地、矿区、农田和能源设施的异常与新增活动。',flow:['全球多源观测、设施库、贸易与气象资料','活动事件、强度变化、关联对象和证据链','进入研究、交易、供应链和承保决策','席位订阅＋专题库＋事件流API'],value:'从回答客户提出的问题升级为主动发现客户尚未提出的机会和风险。',account:'归入行业情报、事件情报和信息API，涉及受限区域与双用途信息时缩减可服务市场。',products:['event','infoapi','industry','agent']}
+];
+const maturity=[
+ ['权属与合规','具体项目可确认权利与用途','许可模板化，可重复销售和加工','权利机器可读，可自动授权与结算'],
+ ['供给能力','按任务或存档满足专业客户','多源、周期覆盖和稳定SLA','低延迟持续供给，全球与多模态协同'],
+ ['标准化','项目规格与人工交接','产品、字段、质量、接口统一','跨平台互操作，机器可自动组合'],
+ ['质量与责任','合同逐项验收和专家兜底','独立验证、质量等级、责任边界和SLA','连续自评估，可按结果或效果承担责任'],
+ ['采购成熟度','一次性项目和专项预算','框架、订阅、API和年度预算','自动采购、用量结算和交易市场'],
+ ['产品化','交付依赖项目团队','模板和组件复用，边际成本可预测','用户与Agent自行配置，规模化复制'],
+ ['工作流渗透','辅助展示或参考材料','进入客户正式业务流程','直接触发业务动作与资源调度'],
+ ['渠道与生态','直销和单一集成商','行业伙伴、平台和开发者渠道','应用市场、能力市场和网络效应'],
+ ['单位经济性','客单和交付成本逐单核算','续约、毛利和获客成本可预测','高复用、低边际成本和组合销售'],
+ ['国际可达性','个案项目与逐项审批','当地数据、伙伴和本地部署','多区域标准产品与开发者分发']
+];
+const states=[
+ {n:'保守 · 当前兑现',gate:'当前兑现',short:'现有预算与产品',desc:'只计算已经存在采购、商品和交付路径的市场。',execution:0,opex:.6,recurring:.20,intlFactor:.65},
+ {n:'基准 · 标准化发展',gate:'标准化发展',short:'3—5年发展状态',desc:'权利、标准、订阅、API和行业工作流基本成熟。',execution:1,opex:1.3,recurring:.50,intlFactor:1},
+ {n:'乐观 · 平台化成熟',gate:'平台化成熟',short:'7—10年充分发展',desc:'Agent、开发者生态、消费应用和全球渠道形成规模。',execution:2,opex:3.5,recurring:.72,intlFactor:1.25}
+];
+const executions=[
+ {n:'起步执行',desc:'以项目直销和已有客户为主。',capture:[.004,.002,.001],intl:[.03,.02,.01]},
+ {n:'产品化执行',desc:'形成标准产品、订阅、行业伙伴和稳定交付。',capture:[.008,.006,.005],intl:[.12,.13,.10]},
+ {n:'平台型执行',desc:'拥有渠道、开发者生态、跨区域部署和规模化交付。',capture:[.015,.012,.010],intl:[.35,.45,.70]}
+];
+let state=1,execution=1,selected='monitor',selectedOpportunity='space-copilot';
+const $=id=>document.getElementById(id),fmt=(n,d=2)=>n.toLocaleString('zh-CN',{maximumFractionDigits:d});
+function layerSum(l,s){return products.filter(p=>p.l===l).reduce((a,p)=>a+p.m[s],0)}
+function scenarioTotals(s=state,e=execution){
+ const ex=executions[e];let domestic=0,intl=0,gp=0;const rows=[];
+ layerMeta.forEach((l,i)=>{const tam=layerSum(i,s),rev=tam*ex.capture[i],overseas=ex.intl[i]*states[s].intlFactor,total=rev+overseas,margin=l.margin[s];domestic+=rev;intl+=overseas;gp+=total*margin;rows.push({tam,rev,overseas,total,margin})});
+ return {tam:layerMeta.reduce((a,l)=>a+layerSum(l.id,s),0),domestic,intl,revenue:domestic+intl,gp,rows};
+}
+function refs(ids){return `<div class="refs">${ids.map(id=>`<a href="${sources[id].url}" target="_blank" rel="noopener">${sources[id].name} ↗</a>`).join('')}</div>`}
+function renderScenario(){
+ $('scenario').innerHTML=states.map((s,i)=>`<button class="${i===state?'on':''}" data-state="${i}">${s.n}</button>`).join('');
+ const matched=scenarioTotals(state,states[state].execution),rev=matched.revenue,gp=matched.gp,ev=rev*[2,4,7][state];
+ $('summary').innerHTML=`<div class="state"><span class="label">市场状态</span><b>${states[state].n}</b><p>${states[state].desc}</p></div><div><span class="label">国内市场</span><b>${fmt(matched.tam)}</b><small>亿元/年</small></div><div><span class="label">匹配执行下公司收入</span><b>${fmt(rev)}</b><small>亿元/年，含海外情景</small></div><div><span class="label">毛利试算</span><b>${fmt(gp)}</b><small>亿元/年</small></div><div><span class="label">估值情景</span><b>${fmt(ev)}</b><small>亿元，收入倍数假设</small></div>`;
+}
+function renderLayers(){
+ $('layers').innerHTML=layerMeta.map(l=>`<section class="layer ${l.cls}"><div class="layerhead"><span>${l.code}</span><h3>${l.name}</h3><p>${l.desc}</p><p><b>${fmt(layerSum(l.id,state))}亿元</b> · ${states[state].n}</p></div><div class="products">${products.filter(p=>p.l===l.id).map(p=>`<button class="product ${p.id===selected?'on':''}" data-product="${p.id}"><b>${p.n}</b><small>${fmt(p.m[state])}亿元/年 · ${p.g}级证据</small></button>`).join('')}</div></section>`).join('');
+ renderDetail();
+}
+function renderDetail(){
+ const p=products.find(x=>x.id===selected),l=layerMeta[p.l];
+ $('detail').innerHTML=`<div class="eyebrow"><span>${l.code} · ${l.name}</span><span class="grade">${p.g}级证据</span></div><h2>${p.n}</h2><p class="desc">${p.d}</p><div class="money"><span>${states[state].n} · 国内市场推演</span><b>${fmt(p.m[state])} 亿元/年</b><small>产品线结构化分配，不是公开统计分项</small></div><dl><dt>收费单位</dt><dd>${p.u}</dd><dt>海外可达路径</dt><dd>${p.intl}</dd></dl><div class="gate"><h3>当前兑现条件</h3><p>${p.gate[0]}</p></div><div class="gate"><h3>标准化发展条件</h3><p>${p.gate[1]}</p></div><div class="gate"><h3>平台化成熟条件</h3><p>${p.gate[2]}</p></div>${refs(p.src)}`;
+}
+function renderMatrix(){
+ $('matrix').innerHTML=`<thead><tr><th>成熟维度</th>${states.map(s=>`<th>${s.n}</th>`).join('')}</tr></thead><tbody>${maturity.map(row=>`<tr><td>${row[0]}</td>${row.slice(1).map((v,i)=>`<td class="${i===state?'active':''}">${v}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+function renderOpportunities(){
+ $('opportunityGrid').innerHTML=opportunityGroups.map(g=>`<section class="opportunity-column ${g.id}"><header><span>${g.code}</span><h3>${g.name}</h3><p>${g.desc}</p></header><div class="case-list">${opportunities.filter(o=>o.group===g.id).map(o=>`<button class="case ${o.id===selectedOpportunity?'on':''}" data-opportunity="${o.id}"><b>${o.name}</b><small>${o.buyer}<br>${states[o.state].gate}</small></button>`).join('')}</div></section>`).join('');
+ renderOpportunityDetail();
+}
+function renderOpportunityDetail(){
+ const o=opportunities.find(x=>x.id===selectedOpportunity),g=opportunityGroups.find(x=>x.id===o.group),labels=['数据与对象','信息与产品','用户动作','收费方式'];
+ $('caseDetail').innerHTML=`<div class="case-head"><div><div class="eyebrow">${g.name} · ${o.buyer}</div><h2>${o.name}</h2><p>${o.summary}</p></div><span class="state-tag">主要进入 ${states[o.state].gate}</span></div><div class="journey">${o.flow.map((v,i)=>`<article><span>${String(i+1).padStart(2,'0')} · ${labels[i]}</span><b>${v.split('、')[0]}</b><p>${v}</p></article>`).join('')}</div><div class="case-bottom"><div class="case-block"><h3>客户为什么付费</h3><p>${o.value}</p></div><div class="case-block"><h3>商业总账归属</h3><p>${o.account}</p><div class="product-links">${o.products.map(id=>{const p=products.find(x=>x.id===id);return `<button data-product-link="${id}">${p.n}</button>`}).join('')}</div></div></div>`;
+}
+function renderCalc(){
+ $('marketState').innerHTML=states.map((s,i)=>`<option value="${i}" ${i===state?'selected':''}>${s.n}</option>`).join('');
+ $('execution').innerHTML=executions.map((e,i)=>`<option value="${i}" ${i===execution?'selected':''}>${e.n}</option>`).join('');
+ if(!$('opex').dataset.touched)$('opex').value=states[state].opex;
+ const r=scenarioTotals(state,execution),max=Math.max(...r.rows.map(x=>x.total));
+ $('layerbars').innerHTML=r.rows.map((x,i)=>`<div class="chart"><span>${layerMeta[i].name}</span><i class="track"><i style="width:${100*x.total/max}%"></i></i><b>${fmt(x.total)}亿</b></div>`).join('');
+ $('formula').innerHTML=r.rows.map((x,i)=>`${layerMeta[i].code}：${fmt(x.tam)}亿市场 × ${fmt(executions[execution].capture[i]*100,2)}%公司份额 + ${fmt(x.overseas)}亿海外情景 = ${fmt(x.total)}亿收入`).join('<br>');
+ const opex=Number($('opex').value||0),operatingContribution=r.gp-opex,multiple=[2,4,7][state],valuation=r.revenue*multiple;
+ $('result').innerHTML=`<div class="eyebrow"><span>公司结果</span><span>${states[state].n} × ${executions[execution].n}</span></div><h2>经营情景</h2><div class="resultgrid"><div class="main"><span>年度外部收入</span><b>${fmt(r.revenue)}亿元</b></div><div><span>国内收入</span><b>${fmt(r.domestic)}</b></div><div><span>海外情景</span><b>${fmt(r.intl)}</b></div><div><span>毛利</span><b>${fmt(r.gp)}</b></div><div><span>经营贡献</span><b>${fmt(operatingContribution)}</b></div><div><span>经常性收入占比</span><b>${fmt(states[state].recurring*100,0)}%</b></div><div><span>收入倍数假设</span><b>${multiple}×</b></div><div><span>企业价值情景</span><b>${fmt(valuation)}亿</b></div></div><p class="warning">经营贡献为毛利减固定经营费用，未计卫星折旧、融资、税费和一次性项目成本。估值只用于敏感性演示，正式估值需用真实收入、增长、毛利、续约、资本开支、净现金和可比公司估值日数据重新计算。</p>`;
+}
+function renderRows(){
+ $('marketRows').innerHTML=products.map(p=>`<tr class="${p.id===selected?'sel':''}"><td>${layerMeta[p.l].code}</td><td><button data-product="${p.id}">${p.n}</button></td>${p.m.map(n=>`<td class="num">${fmt(n)}</td>`).join('')}<td>${p.g}级 · ${p.src.map(x=>sources[x].kind).join('、')}</td><td>${p.intl}</td></tr>`).join('');
+}
+function renderSources(){
+ $('sourceCards').innerHTML=Object.values(sources).map(s=>`<article class="source"><b>${s.name}</b><p>${s.note}</p><a href="${s.url}" target="_blank" rel="noopener">查看资料 ↗</a></article>`).join('');
+}
+function render(){renderScenario();renderLayers();renderOpportunities();renderMatrix();renderCalc();renderRows();renderSources()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.state!==undefined){state=Number(b.dataset.state);execution=states[state].execution;$('opex').dataset.touched='';render();return}if(b.dataset.product){selected=b.dataset.product;renderLayers();renderRows();if(innerWidth<1050)$('detail').scrollIntoView({behavior:'smooth'});return}if(b.dataset.opportunity){selectedOpportunity=b.dataset.opportunity;renderOpportunities();return}if(b.dataset.productLink){selected=b.dataset.productLink;renderLayers();renderRows();$('market').scrollIntoView({behavior:'smooth'});return}if(b.dataset.jump){$(b.dataset.jump).scrollIntoView({behavior:'smooth'});document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('on',x===b))}});
+$('marketState').addEventListener('change',e=>{state=Number(e.target.value);$('opex').dataset.touched='';render()});
+$('execution').addEventListener('change',e=>{execution=Number(e.target.value);renderCalc()});
+$('opex').addEventListener('input',e=>{e.target.dataset.touched='1';renderCalc()});
+render();
+</script>
+<a href="../index.html" aria-label="返回产品化全景" style="position:fixed;right:18px;bottom:18px;z-index:1000;padding:9px 14px;border:1px solid #b9c9bd;border-radius:999px;background:#173d38;color:#fff;text-decoration:none;font:600 12px/1.4 'PingFang SC','Microsoft YaHei',sans-serif;box-shadow:0 8px 24px #173d3833">← 返回总览</a>
+</body></html>
